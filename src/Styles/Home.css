@@ -48,14 +48,16 @@
 
 @keyframes subtleZoom {
     from {
-        transform: scale(1.06);
+        transform: scaleX(var(--hero-direction, 1)) scale(1.06);
     }
 
     to {
-        transform: scale(1);
+        transform: scaleX(var(--hero-direction, 1)) scale(1);
     }
 }
-
+.hero-bg-ar {
+    --hero-direction: -1;
+}
 @keyframes gentleFloat {
 
     0%,

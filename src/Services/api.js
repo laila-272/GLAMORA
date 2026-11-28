@@ -28,4 +28,18 @@ export const saveGuestToken = (guestToken) => {
   }
 };
 
+// Attach the correct token to every API request.
+api.interceptors.request.use((config) => {
+  const authHeaders = getAuthHeaders();
+  const guestHeaders = getGuestHeaders();
+
+  config.headers = {
+    ...config.headers,
+    ...authHeaders,
+    ...(!authHeaders.Authorization ? guestHeaders : {}),
+  };
+
+  return config;
+});
+
 export default api;

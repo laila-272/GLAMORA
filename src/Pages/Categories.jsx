@@ -1,93 +1,114 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import ProductCard from "./ProductCard";
+import api from "../Services/api.js";
+import { useTranslation } from "react-i18next";
+const productFilters = ["All", "Women", "Men", "Unisex"];
 
-// Category Images
-import womenImg from "../assets/e/01/women.png";
-import menImg from "../assets/e/01/men.png";
-import unisexImg from "../assets/e/01/uni.png";
-import newImg from "../assets/e/01/new.png";
-import giftImg from "../assets/e/01/gift.png";
+const getMainImage = (images = []) => {
+  if (!Array.isArray(images)) return null;
 
-// Product Images
-// Add the correct image imports here (img1 to img8)
+  return (
+    images.find((image) => image.is_active && image.purpose === "main") ||
+    images.find((image) => image.is_active) ||
+    images[0] ||
+    null
+  );
+};
 
-// Categories
-const categories = [
-  { label: "Women", img: womenImg, href: "/shop?category=women" },
-  { label: "Men", img: menImg, href: "/shop?category=men" },
-  { label: "Unisex", img: unisexImg, href: "/shop?category=unisex" },
-  { label: "New in", img: newImg, href: "/shop?filter=new" },
-  { label: "Gift ideas", img: giftImg, href: "/shop?filter=gifts" },
-];
+const formatPrice = (price) => {
+  const value = Number(price);
 
-const productFilters = [
-  "All",
-  "Women",
-  "Men",
-  "Unisex",
-  "New in",
-  "Gift ideas",
-];
+  if (!Number.isFinite(value)) return "";
 
-const products = [
-  {
-    id: 1,
-    name: "Relaxed linen shirt",
-    sizes: "Sizes XS to XL",
-    price: "EGP 1,295",
-    tags: ["Women"],
-    image: womenImg,
-    alt: "Woman in a tan relaxed linen shirt and trousers",
-  },
-  {
-    id: 2,
-    name: "Cotton pull-on shirt",
-    sizes: "Sizes S to XL",
-    price: "EGP 1,150",
-    tags: ["Men"],
-    image: menImg,
-    alt: "Woman in a striped pull-on shirt and blue jeans",
-  },
-  {
-    id: 3,
-    name: "Soft silhouette",
-    sizes: "Sizes XS to L",
-    price: "EGP 770",
-    tags: ["Women", "Men","Unisex"],
-    image: unisexImg,
-    alt: "Woman in a rust knit and trousers",
-  },
-  {
-    id: 4,
-    name: "Woven midi dress",
-    sizes: "Sizes XS to XL",
-    price: "EGP 1,995",
-    tags: [ "New in"],
-    image: newImg,
-    alt: "Woman in an olive green outfit",
-  },
-  {
-    id: 5,
-    name: "Boxed cotton shirt",
-    sizes: "Sizes S to XL",
-    price: "EGP 1,180",
-    tags: ["Gift"],
-    image: giftImg,
-    alt: "Model in a pale blue shirt",
-  },
- 
+  return `EGP ${value.toLocaleString("en-US")}`;
+};
 
- 
-];
+const mapProduct = (product) => {
+  const image = getMainImage(product.images);
 
-export default function FeaturedProducts() {
+  const originalPrice = Number(product.original_price);
+  const salePrice = Number(product.sale_price);
+
+  const hasDiscount =
+    Number.isFinite(originalPrice) &&
+    Number.isFinite(salePrice) &&
+    originalPrice > salePrice;
+
+  return {
+    id: product.id,
+    name: product.name,
+    sizes: product.size || product.sizes || "",
+    price: formatPrice(product.sale_price ?? product.original_price),
+    badge: hasDiscount ? "Sale" : null,
+    image: image?.path || "",
+    alt: image?.alt_text || product.name,
+    type: product.type || "",
+  };
+};
+
+export default function Categories() {
+  const { t } = useTranslation();
   const [active, setActive] = useState("All");
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  const visible =
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError(false);
+
+        const { data } = await api.get("/products", {
+          signal: controller.signal,
+        });
+
+        const productList = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.data)
+            ? data.data
+            : [];
+
+        const mappedProducts = productList
+          .map(mapProduct)
+          .filter((product) => product.id && product.image);
+
+        if (!controller.signal.aborted) {
+          setProducts(mappedProducts);
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to fetch featured products:", err);
+          setError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchProducts();
+
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  const filteredProducts =
     active === "All"
       ? products
-      : products.filter((p) => p.tags.includes(active));
+      : products.filter(
+          (product) =>
+            String(product.type).toLowerCase() === active.toLowerCase(),
+        );
+
+  // Show only four products in the home section.
+  const visible = filteredProducts.slice(0, 4);
 
   return (
     <section
@@ -101,21 +122,21 @@ export default function FeaturedProducts() {
             id="featured-title"
             className="font-serif text-[26px] leading-tight lg:text-[clamp(26px,2.4vw,36px)]"
           >
-            New, but made to last
+            {t("featuredTitle")}
           </h2>
 
-          <a
-            href="#new"
+          <Link
+            to="/shop"
             className="hidden shrink-0 items-center gap-2 text-[12px] font-medium sm:inline-flex"
           >
-            Shop all new arrivals
+            {t("shopAllNewArrivals")}
             <ArrowRight size={14} strokeWidth={1.5} />
-          </a>
+          </Link>
         </div>
 
         <div
           role="group"
-          aria-label="Filter products"
+          aria-label={t("filterProducts")}
           className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-3"
         >
           {productFilters.map((filter) => (
@@ -130,26 +151,40 @@ export default function FeaturedProducts() {
                   : "text-ink/60 hover:text-ink"
               }`}
             >
-              {filter}
+              {t(filter.toLowerCase())}{" "}
             </button>
           ))}
         </div>
 
-        <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 lg:gap-x-[1.8%] lg:gap-y-10">
-          {visible.map((product) => (
-            <li key={product.id}>
-              <ProductCard product={product} />
-            </li>
-          ))}
-        </ul>
+        {loading ? (
+          <p className="py-12 text-center text-sm text-ink/50">
+            {t("loadingProducts")}{" "}
+          </p>
+        ) : error ? (
+          <p className="py-12 text-center text-sm text-red-500">
+            {t("loadProductsError")}{" "}
+          </p>
+        ) : visible.length === 0 ? (
+          <p className="py-12 text-center text-sm text-ink/50">
+            {t("noProducts")}{" "}
+          </p>
+        ) : (
+          <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 lg:gap-x-[1.8%] lg:gap-y-10">
+            {visible.map((product) => (
+              <li key={product.id}>
+                <ProductCard product={product} />
+              </li>
+            ))}
+          </ul>
+        )}
 
-        <a
-          href="#new"
+        <Link
+          to="/shop"
           className="mt-8 inline-flex items-center gap-2 text-[12px] font-medium sm:hidden"
         >
-          Shop all new arrivals
+          {t("shopAllNewArrivals")}
           <ArrowRight size={14} strokeWidth={1.5} />
-        </a>
+        </Link>
       </div>
     </section>
   );

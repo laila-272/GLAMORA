@@ -2,25 +2,24 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Search, User, ShoppingBag, Menu, X, ChevronDown } from "lucide-react";
 import { useAuth } from "../Context/AuthContext";
-
+import { useTranslation } from "react-i18next";
 import Logo from "../assets/logo.png";
 import { useCart } from "../Context/CartContext.jsx";
 
 const announcements = [
-  { text: "Free delivery over EGP 2,000", align: "text-left" },
-  { text: "Easy 14-day returns", align: "text-center" },
-  { text: "Cash on delivery available", align: "text-right" },
-  { text: "Cash on delivery available", align: "text-right" },
+  { key: "freeDelivery", align: "text-left" },
+  { key: "easyReturns", align: "text-center" },
+  { key: "cashOnDelivery", align: "text-right" },
+  { key: "cashOnDelivery", align: "text-right" },
 ];
 
 const links = [
-  { label: "Shop all", to: "/shop" },
-  { label: "Women", to: "/shop?category=women" },
-  { label: "Men", to: "/shop?category=men" },
-  // { label: "Unisex", to: "/shop?category=unisex" },
-  { label: "Brands", to: "/brands" },
-  { label: "Our story", to: "/our-story" },
-  { label: "Contact", to: "/contact" },
+  { label: "shopAll", to: "/shop" },
+  { label: "women", to: "/shop?category=women" },
+  { label: "men", to: "/shop?category=men" },
+  { label: "brands", to: "/brands" },
+  { label: "ourStory", to: "/our-story" },
+  { label: "contact", to: "/contact" },
 ];
 
 const megaColumns = [
@@ -103,6 +102,7 @@ function MegaMenu({ id }) {
 }
 
 function MobileMenu({ id, onClose }) {
+  const { t, i18n } = useTranslation();
   const [womenOpen, setWomenOpen] = useState(false);
   const womenId = useId();
   const { pathname } = useLocation();
@@ -115,7 +115,7 @@ function MobileMenu({ id, onClose }) {
     >
       <ul className="px-5 py-2 text-[14px]">
         {links.map((l) => (
-          <li key={l.label} className="border-line/70 last:border-0">
+          <li key={t(l.label)} className="border-line/70 last:border-0">
             {l.mega ? (
               <>
                 <button
@@ -125,7 +125,7 @@ function MobileMenu({ id, onClose }) {
                   onClick={() => setWomenOpen((o) => !o)}
                   className="flex w-full items-center justify-between py-3.5"
                 >
-                  {l.label}
+                  {t(l.label)}
 
                   <ChevronDown
                     size={16}
@@ -171,11 +171,11 @@ function MobileMenu({ id, onClose }) {
                   matches(pathname, l.to) ? "font-semibold text-[#f4256b]" : ""
                 }`}
               >
-                {l.label}
+                {t(l.label)}
               </Link>
             ) : (
               <a href={l.href} onClick={onClose} className="block py-3.5">
-                {l.label}
+                {t(l.label)}
               </a>
             )}
           </li>
@@ -186,6 +186,7 @@ function MobileMenu({ id, onClose }) {
 }
 
 export default function Navbar() {
+  const { t, i18n } = useTranslation();
   const [mega, setMega] = useState({ open: false, pinned: false });
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -195,13 +196,21 @@ export default function Navbar() {
 
   const { pathname } = useLocation();
   const { cartCount } = useCart();
-const { isAuthenticated, openAuth } = useAuth();
+  const { isAuthenticated, openAuth } = useAuth();
 
   const closeAll = useCallback(() => {
     setMega({ open: false, pinned: false });
     setMobileOpen(false);
   }, []);
+  const currentLanguage = i18n.language;
 
+  const toggleLanguage = () => {
+    const newLanguage = currentLanguage.startsWith("en") ? "ar" : "en";
+
+    i18n.changeLanguage(newLanguage);
+
+    localStorage.setItem("glamora-language", newLanguage);
+  };
   useEffect(() => {
     const onPointerDown = (e) => {
       if (rootRef.current && !rootRef.current.contains(e.target)) {
@@ -253,7 +262,7 @@ const { isAuthenticated, openAuth } = useAuth();
                   key={`${group}-${i}`}
                   className="shrink-0 whitespace-nowrap px-20 text-sm sm:px-24 sm:text-base"
                 >
-                  {a.text}
+                  {t(a.key)}
                 </li>
               ))}
             </ul>
@@ -286,7 +295,7 @@ const { isAuthenticated, openAuth } = useAuth();
                 <ul className="flex items-center gap-3.5 lg:gap-7">
                   {links.map((l) => (
                     <li
-                      key={l.label}
+                      key={t(l.label)}
                       onMouseEnter={
                         l.mega
                           ? hoverOpen
@@ -304,7 +313,7 @@ const { isAuthenticated, openAuth } = useAuth();
                             mega.open ? "text-terracotta" : ""
                           }`}
                         >
-                          {l.label}
+                          {t(l.label)}
                         </button>
                       ) : l.to ? (
                         <Link
@@ -313,11 +322,11 @@ const { isAuthenticated, openAuth } = useAuth();
                             matches(pathname, l.to) ? linkActive : linkBase
                           } block py-5`}
                         >
-                          {l.label}
+                          {t(l.label)}
                         </Link>
                       ) : (
                         <a href={l.href} className={`${linkBase} block py-5`}>
-                          {l.label}
+                          {t(l.label)}
                         </a>
                       )}
                     </li>
@@ -373,6 +382,13 @@ const { isAuthenticated, openAuth } = useAuth();
                   </span>
                 )}
               </Link>
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                className="px-2 text-xs font-medium"
+              >
+                {currentLanguage.startsWith("en") ? "AR" : "EN"}
+              </button>
             </div>
           </div>
         </div>

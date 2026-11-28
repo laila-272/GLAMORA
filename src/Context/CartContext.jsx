@@ -6,7 +6,9 @@ import {
   useMemo,
   useState,
 } from "react";
+
 import api from "../Services/api.js";
+import { useAuth } from "./AuthContext.jsx";
 
 export const FREE_DELIVERY_THRESHOLD = 2000;
 export const DELIVERY_FEE = 60;
@@ -25,6 +27,8 @@ const GOVERNORATE_KEY = "glamora-checkout-governorate-v1";
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
+  const { user, isAuthenticated } = useAuth();
+
   const [cart, setCart] = useState(null);
   const [cartLoading, setCartLoading] = useState(true);
   const [cartError, setCartError] = useState(null);
@@ -93,12 +97,14 @@ export function CartProvider({ children }) {
     }
   }, []);
 
+  // Reload cart whenever the authenticated account changes.
   useEffect(() => {
     let cancelled = false;
 
     const loadCart = async () => {
       try {
         setCartLoading(true);
+        setCartError(null);
 
         const { data } = await api.get("/cart");
 
@@ -127,8 +133,9 @@ export function CartProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isAuthenticated, user?.id]);
 
+  // Load governorates.
   useEffect(() => {
     let cancelled = false;
 
@@ -169,6 +176,7 @@ export function CartProvider({ children }) {
     };
   }, []);
 
+  // Persist promo.
   useEffect(() => {
     try {
       if (promo) {
@@ -181,6 +189,7 @@ export function CartProvider({ children }) {
     }
   }, [promo]);
 
+  // Persist selected governorate.
   useEffect(() => {
     try {
       if (selectedGovernorateId) {
@@ -295,6 +304,7 @@ export function CartProvider({ children }) {
     }
   }, [cart, fetchCart]);
 
+  // Apply promo.
   const applyPromo = useCallback((raw) => {
     const code = raw.trim().toUpperCase();
 
@@ -424,6 +434,7 @@ export function CartProvider({ children }) {
     applyPromo,
     removePromo,
     fetchCart,
+    fetchGovernorates,
   ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

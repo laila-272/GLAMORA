@@ -14,72 +14,50 @@ import giftImg from "../assets/e/01/gift.png";
 import note1 from "../assets/notes1.png";
 import note2 from "../assets/notes2.png";
 import note3 from "../assets/notes3.png";
-
+import { useTranslation } from "react-i18next";
 const collections = [
   {
     img: womenImg,
     alt: "Jo Malone English Pear & Freesia",
-    label: "THE FLORAL COLLECTION",
-    title: "For her, for every day.",
-    cta: "Shop women",
+    label: "collection1Label",
+    title: "collection1Title",
+    cta: "collection1Cta",
     href: "/shop?category=women",
   },
   {
     img: menImg,
     alt: "Dior Sauvage Eau de Parfum",
-    label: "WARMLY COMPOSED",
-    title: "Depth, in every note.",
-    cta: "Shop men",
+    label: "collection2Label",
+    title: "collection2Title",
+    cta: "collection2Cta",
     href: "/shop?category=men",
   },
   {
     img: giftImg,
     alt: "Chanel Chance Eau Tendre",
-    label: "MADE TO GIVE",
-    title: "Little bottles. Big joy.",
-    cta: "Shop gifts",
+    label: "collection3Label",
+    title: "collection3Title",
+    cta: "collection3Cta",
     href: "/shop?filter=gifts",
   },
 ];
 
 const categories = [
-  { label: "Women", img: womenImg, href: "/shop?category=women" },
-  { label: "Men", img: menImg, href: "/shop?category=men" },
-  { label: "Unisex", img: unisexImg, href: "/shop?category=unisex" },
-  { label: "New in", img: newImg, href: "/shop?filter=new" },
-  { label: "Gift ideas", img: giftImg, href: "/shop?filter=gifts" },
+  { label: "women", img: womenImg, href: "/shop?category=women" },
+  { label: "men", img: menImg, href: "/shop?category=men" },
+  { label: "unisex", img: unisexImg, href: "/shop?category=unisex" },
+  { label: "newIn", img: newImg, href: "/shop?filter=new" },
+  { label: "giftIdeas", img: giftImg, href: "/shop?filter=gifts" },
 ];
 
-const bannerSlides = [
-  {
-    line1: "After dark.",
-    line2: "Your signature.",
-    desc: "Discover Tom Ford Oud Wood. An iconic scent for your fragrance collection.",
-    cta: "Discover Oud",
-    href: "/shop?filter=new",
-  },
-  {
-    line1: "Warm amber.",
-    line2: "Lasting trail.",
-    desc: "Rich evening compositions crafted to linger long after midnight.",
-    cta: "Shop Evening Edit",
-    href: "/shop?category=unisex",
-  },
-  {
-    line1: "Velvet spice.",
-    line2: "Pure allure.",
-    desc: "Explore bold oriental and woody notes curated for special occasions.",
-    cta: "Explore Woods",
-    href: "/shop?category=men",
-  },
-];
+
 
 const marquee = [
-  "Free delivery over EGP 2,000",
-  "Free delivery over EGP 2,000",
-  "Perfumes",
-  "Easy 14-day returns",
-  "Example catalog prices",
+  "marqueeFreeDelivery",
+  "marqueeFreeDelivery",
+  "marqueePerfumes",
+  "marqueeEasyReturns",
+  "marqueeExamplePrices",
 ];
 
 const notes = [
@@ -132,17 +110,8 @@ function Reveal({ children, delay = 0, className = "" }) {
 }
 
 export default function Home() {
-  const [slide, setSlide] = useState(0);
-
-  useEffect(() => {
-    const t = setInterval(
-      () => setSlide((s) => (s + 1) % bannerSlides.length),
-      6000,
-    );
-    return () => clearInterval(t);
-  }, []);
-
-  const currentBanner = bannerSlides[slide];
+  const { t, i18n } = useTranslation();
+  
 
   return (
     <main className="overflow-x-hidden text-[#2a1a1c]">
@@ -158,12 +127,14 @@ export default function Home() {
       >
         {/* Animated Background Layer */}
         <div
-          className="
-            animate-hero-bg absolute inset-0 -z-10 bg-cover bg-[position:right_center]
-            after:pointer-events-none after:absolute after:inset-0
-            after:bg-[linear-gradient(90deg,rgba(255,255,255,0.9)_0%,rgba(255,255,255,0.55)_40%,rgba(0,0,0,0.4)_100%)]
-            md:bg-center md:after:content-none
-          "
+          className={`
+  animate-hero-bg
+  ${i18n.language.startsWith("ar") ? "hero-bg-ar" : ""}
+  absolute inset-0 -z-10 bg-cover bg-[position:right_center]
+  after:pointer-events-none after:absolute after:inset-0
+  after:bg-[linear-gradient(90deg,rgba(255,255,255,0.9)_0%,rgba(255,255,255,0.55)_40%,rgba(0,0,0,0.4)_100%)]
+  md:bg-center md:after:content-none
+`}
           style={{ backgroundImage: `url(${hero})` }}
         />
 
@@ -184,9 +155,9 @@ export default function Home() {
                 md:leading-[0.95]
               "
             >
-              Your scent.
+              {t("heroTitleLine1")}
               <br />
-              <span className="ml-[0.25em]">Your signature.</span>
+              <span className="ml-[0.25em]">{t("heroTitleLine2")}</span>
             </h1>
 
             <p
@@ -198,8 +169,7 @@ export default function Home() {
                 lg:text-[clamp(13px,1.05vw,18px)]
               "
             >
-              Original imported perfumes from iconic international brands.
-              Discover your next signature.
+              {t("heroDescription")}
             </p>
 
             <div
@@ -219,7 +189,7 @@ export default function Home() {
                   md:h-11 md:w-auto md:px-6 md:text-[13px]
                 "
               >
-                Shop new arrivals
+                {t("shopNewArrivals")}
               </a>
 
               <a
@@ -234,7 +204,7 @@ export default function Home() {
                   md:text-[#2a1a1c]
                 "
               >
-                Explore the edit
+                {t("exploreEdit")}
               </a>
             </div>
           </div>
@@ -252,7 +222,7 @@ export default function Home() {
             >
               {marquee.map((m, i) => (
                 <span key={i} className="px-8 sm:px-12 md:px-16">
-                  {m}
+                  {t(m)}
                 </span>
               ))}
             </div>
@@ -275,12 +245,13 @@ export default function Home() {
                 <div className="flex h-[160px] w-full items-center justify-center sm:h-[200px] md:h-[240px]">
                   <img
                     src={c.img}
-                    alt={c.label}
+                    alt={t(c.label)}
                     className="bottle-hover h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </div>
+
                 <span className="mt-3 font-serif text-[15px] transition-colors duration-300 group-hover:text-[#f4256b] sm:mt-4 sm:text-[16px]">
-                  {c.label}
+                  {t(c.label)}
                 </span>
               </a>
             </Reveal>
@@ -289,23 +260,25 @@ export default function Home() {
       </section>
 
       {/* Discover the notes */}
+
       <section className="bg-[#fff1f6] px-5 py-12 sm:px-8 md:px-[7.5%] md:py-16">
         <div className="mx-auto grid max-w-[1945px] items-center gap-8 md:grid-cols-[1fr_1.05fr] md:gap-12">
           <Reveal>
             <h2 className="font-script text-[clamp(38px,5.2vw,96px)] leading-[0.95]">
-              Discover the notes.
+              {t("notesTitleLine1")}
               <br />
-              Find your scent.
+              {t("notesTitleLine2")}
             </h2>
+
             <p className="mt-5 max-w-[28em] text-[13px] leading-relaxed sm:text-[14px]">
-              Top, heart and base notes reveal a fragrance in layers. Explore
-              scent families before choosing your next original.
+              {t("notesDescription")}
             </p>
+
             <a
               href="/about"
               className="group mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium underline underline-offset-4 sm:text-[13px]"
             >
-              Read our story{" "}
+              {t("readOurStory")}{" "}
               <ArrowRight
                 size={13}
                 className="transition-transform duration-300 group-hover:translate-x-1"
@@ -319,7 +292,7 @@ export default function Home() {
                 <div className="overflow-hidden rounded-sm">
                   <img
                     src={src}
-                    alt={notes[i].title}
+                    alt={t(`note${i + 1}Title`)}
                     className="aspect-[3.6/1] w-full object-cover transition-transform duration-700 ease-out hover:scale-105 sm:aspect-[4.8/1] lg:aspect-[5.6/1]"
                   />
                 </div>
@@ -336,10 +309,10 @@ export default function Home() {
               className="border-t border-[#f3d4e0] pt-4 sm:border-none sm:pt-0"
             >
               <h3 className="text-[13px] font-semibold sm:text-[14px]">
-                {n.title}
+                {t(`note${i + 1}Title`)}
               </h3>
               <p className="mt-1.5 max-w-[28em] text-[12px] leading-relaxed text-[#4f383b] sm:text-[13px]">
-                {n.text}
+                {t(`note${i + 1}Description`)}
               </p>
             </Reveal>
           ))}
@@ -349,60 +322,90 @@ export default function Home() {
       <Categories />
 
       {/* Secondary Banner (After dark) */}
+
       <section
         className="
-          relative isolate flex min-h-[440px] items-center overflow-hidden
-          bg-[#fdf3f6] bg-cover bg-[position:70%_center]
-          sm:min-h-[500px]
-          md:bg-center
-          after:pointer-events-none after:absolute after:inset-0 after:z-0
-          after:bg-[linear-gradient(90deg,rgba(253,243,246,0.88)_0%,rgba(253,243,246,0.62)_45%,rgba(253,243,246,0.08)_100%)]
-          after:content-['']
-          md:after:content-none
-          lg:aspect-[2.38/1] lg:min-h-0
-        "
-        style={{ backgroundImage: `url(${sign})` }}
+    relative isolate flex min-h-[440px] items-center overflow-hidden
+    bg-[#fdf3f6]
+    sm:min-h-[500px]
+    lg:aspect-[2.38/1] lg:min-h-0
+  "
       >
-        <div className="relative z-10 mx-auto w-full max-w-[1945px] px-5 pb-16 pt-16 sm:px-8 sm:pb-16 sm:pt-20 md:px-[7.5%] md:py-0">
-          {/* Keyed wrapper triggers smooth fade-up whenever slide changes */}
-          <div
-            key={slide}
-            className="animate-fade-up max-w-[480px] sm:max-w-[540px] lg:max-w-[46%]"
-          >
-            <h2 className="font-script text-[clamp(50px,11.8vw,66px)] leading-[0.98] md:text-[clamp(42px,6.4vw,118px)] md:leading-[0.95]">
-              {currentBanner.line1}
+        {/* Background Image Layer */}
+        <div
+          className={`
+      absolute inset-0 z-0
+      bg-cover bg-[position:70%_center]
+      md:bg-center
+    `}
+          style={{
+            backgroundImage: `url(${sign})`,
+            transform: `scaleX(${i18n.language.startsWith("ar") ? -1 : 1})`,
+          }}
+        />
+
+        {/* Gradient Overlay */}
+        <div
+          className="
+      pointer-events-none absolute inset-0 z-[1]
+      bg-[linear-gradient(90deg,rgba(253,243,246,0.88)_0%,rgba(253,243,246,0.62)_45%,rgba(253,243,246,0.08)_100%)]
+      md:hidden
+    "
+        />
+
+        {/* Banner Content */}
+        <div
+          className="
+      relative z-10 mx-auto w-full max-w-[1945px]
+      px-5 pb-16 pt-16
+      sm:px-8 sm:pb-16 sm:pt-20
+      md:px-[7.5%] md:py-0
+    "
+        >
+          <div className="max-w-[480px] sm:max-w-[540px] lg:max-w-[46%]">
+            <h2
+              className="
+          font-script text-[clamp(50px,11.8vw,66px)]
+          leading-[0.98]
+          md:text-[clamp(42px,6.4vw,118px)]
+          md:leading-[0.95]
+        "
+            >
+              {t("bannerLine1")}
               <br />
               <span className="ml-[0.2em] sm:ml-[0.35em]">
-                {currentBanner.line2}
+                {t("bannerLine2")}
               </span>
             </h2>
 
-            <p className="mt-4 max-w-[26em] text-[13px] leading-relaxed sm:text-[15px] lg:text-[clamp(13px,1.05vw,18px)] lg:leading-snug">
-              {currentBanner.desc}
+            <p
+              className="
+          mt-4 max-w-[26em]
+          text-[13px] leading-relaxed
+          sm:text-[15px]
+          lg:text-[clamp(13px,1.05vw,18px)] lg:leading-snug
+        "
+            >
+              {t("bannerDescription")}
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
-                href={currentBanner.href}
-                className="rounded-full bg-[#f4256b] px-6 py-3 text-center text-[13px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90 sm:py-2.5 lg:text-[clamp(12px,0.9vw,15px)]"
+                href="/shop?filter=new"
+                className="
+            rounded-full bg-[#f4256b]
+            px-6 py-3 text-center
+            text-[13px] font-semibold text-white
+            transition-all duration-300
+            hover:-translate-y-0.5 hover:opacity-90
+            sm:py-2.5
+            lg:text-[clamp(12px,0.9vw,15px)]
+          "
               >
-                {currentBanner.cta}
+                {t("bannerButton")}
               </a>
             </div>
           </div>
-        </div>
-
-        <div className="absolute bottom-3.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5">
-          {bannerSlides.map((_, i) => (
-            <button
-              key={i}
-              aria-label={`Slide ${i + 1}`}
-              onClick={() => setSlide(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === slide ? "w-6 bg-[#f4256b]" : "w-1.5 bg-[#f4a9c2]"
-              }`}
-            />
-          ))}
         </div>
       </section>
 
@@ -422,16 +425,25 @@ export default function Home() {
                     className="bottle-hover max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </div>
+
                 <span className="font-mono-label mt-3 text-[10px] uppercase tracking-[0.08em] text-[#6d5457]">
-                  {c.label}
+                  {t(c.label)}
                 </span>
+
                 <span className="font-script mt-1 text-[26px] leading-tight sm:text-[28px]">
-                  {c.title}
+                  {t(c.title)}
                 </span>
+
                 <span className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-medium underline underline-offset-4">
-                  {c.cta}{" "}
-                  <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-                    →
+                  {t(c.cta)}
+                  <span
+                    className={`inline-block transition-transform duration-300 ${
+                      i18n.language.startsWith("ar")
+                        ? "group-hover:-translate-x-1"
+                        : "group-hover:translate-x-1"
+                    }`}
+                  >
+                    {i18n.language.startsWith("ar") ? "←" : "→"}
                   </span>
                 </span>
               </a>
