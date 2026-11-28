@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Heart, ChevronDown, SlidersHorizontal } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAccount } from "../Context/AccountContext";
 
 const MAX_PRICE = 2000;
@@ -10,7 +11,7 @@ const getPrice = (product) =>
 
 const egp = (n) => `EGP ${Number(n).toLocaleString("en-US")}`;
 
-function Select({ label, value, onChange, options, allLabel }) {
+function Select({ label, value, onChange, options, allLabel, isArabic }) {
   return (
     <div className="mt-5">
       <label className="mb-1.5 block text-[10px] font-medium">{label}</label>
@@ -19,7 +20,9 @@ function Select({ label, value, onChange, options, allLabel }) {
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-9 w-full appearance-none rounded-full border border-[#ece3e6] bg-white pl-4 pr-8 text-[10px] text-[#3a2a2d] outline-none"
+          className={`h-9 w-full appearance-none rounded-full border border-[#ece3e6] bg-white text-[10px] text-[#3a2a2d] outline-none ${
+            isArabic ? "pl-8 pr-4" : "pl-4 pr-8"
+          }`}
         >
           <option value="">{allLabel}</option>
 
@@ -32,7 +35,9 @@ function Select({ label, value, onChange, options, allLabel }) {
 
         <ChevronDown
           size={12}
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8a7a7d]"
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-[#8a7a7d] ${
+            isArabic ? "left-3" : "right-3"
+          }`}
         />
       </div>
     </div>
@@ -48,6 +53,9 @@ export default function ProductListing({
   initialGender = "",
   productHref,
 }) {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language.startsWith("ar");
+
   const [brand, setBrand] = useState("");
   const [gender, setGender] = useState(initialGender);
   const [size, setSize] = useState("");
@@ -80,10 +88,17 @@ export default function ProductListing({
       [...new Set(items.map((product) => product.type).filter(Boolean))].map(
         (value) => ({
           value,
-          label: value,
+          label:
+            value.toLowerCase() === "women"
+              ? t("women")
+              : value.toLowerCase() === "men"
+                ? t("men")
+                : value.toLowerCase() === "unisex"
+                  ? t("unisex")
+                  : value,
         }),
       ),
-    [items],
+    [items, t],
   );
 
   // Sizes from the actual API response.
@@ -164,24 +179,28 @@ export default function ProductListing({
     <div>
       {showBrand && (
         <Select
-          label="Brand"
+          label={t("brand")}
           value={brand}
           onChange={setBrand}
-          allLabel="All brands"
+          allLabel={t("allBrands")}
           options={brandOptions}
+          isArabic={isArabic}
         />
       )}
 
       <Select
-        label="Gender"
+        label={t("gender")}
         value={gender}
         onChange={setGender}
-        allLabel="All genders"
+        allLabel={t("allGenders")}
         options={genderOptions}
+        isArabic={isArabic}
       />
 
       <div className="mt-5">
-        <span className="mb-1.5 block text-[10px] font-medium">Price</span>
+        <span className="mb-1.5 block text-[10px] font-medium">
+          {t("price")}
+        </span>
 
         <div className="flex h-9 items-center gap-2 rounded-full border border-[#ece3e6] bg-white px-3 text-[9px] text-[#5a4a4d]">
           <span className="whitespace-nowrap">EGP 0</span>
@@ -193,7 +212,7 @@ export default function ProductListing({
             step={50}
             value={maxPrice}
             onChange={(e) => setMaxPrice(Number(e.target.value))}
-            aria-label="Maximum price"
+            aria-label={t("maximumPrice")}
             className="h-1 min-w-0 flex-1 accent-[#f4256b]"
           />
 
@@ -202,16 +221,17 @@ export default function ProductListing({
       </div>
 
       <Select
-        label="Size"
+        label={t("size")}
         value={size}
         onChange={setSize}
-        allLabel="All sizes"
+        allLabel={t("allSizes")}
         options={sizeOptions}
+        isArabic={isArabic}
       />
 
       <div className="mt-5">
         <span className="mb-1.5 block text-[10px] font-medium">
-          Scent family
+          {t("scentFamily")}
         </span>
 
         <div className="grid grid-cols-2 gap-x-2 gap-y-2">
@@ -242,14 +262,17 @@ export default function ProductListing({
         onClick={clear}
         className="mt-6 text-[10px] underline underline-offset-2"
       >
-        Clear filters
+        {t("clearFilters")}
       </button>
     </div>
   );
 
   return (
-    <main className="mx-auto max-w-[1240px] px-4 pb-16 pt-3 text-[#1f1416] md:px-6">
-      <nav className="text-[10px] text-[#5a4a4d]" aria-label="Breadcrumb">
+    <main
+      dir={isArabic ? "rtl" : "ltr"}
+      className="mx-auto max-w-[1240px] px-4 pb-16 pt-3 text-[#1f1416] md:px-6"
+    >
+      <nav className="text-[10px] text-[#5a4a4d]" aria-label={t("breadcrumb")}>
         {crumbs.map((crumb, index) => (
           <span key={crumb.label}>
             {index > 0 && " / "}
@@ -274,7 +297,8 @@ export default function ProductListing({
           <p className="text-[13px]">{subtitle}</p>
 
           <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide">
-            {shown.length} {shown.length === 1 ? "item" : "items"}
+            {shown.length}{" "}
+            {shown.length === 1 ? t("itemSingular") : t("itemPlural")}
           </span>
         </div>
       </header>
@@ -282,7 +306,7 @@ export default function ProductListing({
       <div className="mt-8 grid gap-6 lg:grid-cols-[190px_1fr] lg:gap-10">
         <aside>
           <div className="flex items-center justify-between">
-            <h2 className="text-[17px] font-medium">Filter</h2>
+            <h2 className="text-[17px] font-medium">{t("filter")}</h2>
 
             <button
               type="button"
@@ -291,7 +315,7 @@ export default function ProductListing({
               aria-expanded={showFilters}
             >
               <SlidersHorizontal size={13} />
-              {showFilters ? "Hide" : "Show"}
+              {showFilters ? t("hideFilters") : t("showFilters")}
             </button>
           </div>
 
@@ -303,7 +327,7 @@ export default function ProductListing({
         <section>
           <div className="flex items-center justify-end gap-3 text-[11px]">
             <label htmlFor="sort" className="font-medium">
-              Sort by
+              {t("sortBy")}
             </label>
 
             <div className="relative">
@@ -311,26 +335,30 @@ export default function ProductListing({
                 id="sort"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="h-9 appearance-none rounded-full border border-[#ece3e6] bg-white pl-4 pr-8 text-[11px] outline-none"
+                className={`h-9 appearance-none rounded-full border border-[#ece3e6] bg-white text-[11px] outline-none ${
+                  isArabic ? "pl-8 pr-4" : "pl-4 pr-8"
+                }`}
               >
-                <option value="featured">Featured</option>
-                <option value="low">Price: Low to High</option>
-                <option value="high">Price: High to Low</option>
-                <option value="new">Newest</option>
+                <option value="featured">{t("featured")}</option>
+                <option value="low">{t("priceLowHigh")}</option>
+                <option value="high">{t("priceHighLow")}</option>
+                <option value="new">{t("newest")}</option>
               </select>
 
               <ChevronDown
                 size={12}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8a7a7d]"
+                className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-[#8a7a7d] ${
+                  isArabic ? "left-3" : "right-3"
+                }`}
               />
             </div>
           </div>
 
           {shown.length === 0 ? (
             <p className="py-16 text-center text-[13px] text-[#5a4a4d]">
-              No fragrances match these filters.{" "}
+              {t("noFragrancesMatch")}{" "}
               <button type="button" onClick={clear} className="underline">
-                Clear filters
+                {t("clearFilters")}
               </button>
             </p>
           ) : (
@@ -379,9 +407,11 @@ export default function ProductListing({
                       onClick={() => toggleSaved(product.id)}
                       aria-pressed={liked}
                       aria-label={
-                        liked ? "Remove from wishlist" : "Add to wishlist"
+                        liked ? t("removeFromWishlist") : t("addToWishlist")
                       }
-                      className="absolute right-0 top-0 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#fff1f6]"
+                      className={`absolute top-0 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#fff1f6] ${
+                        isArabic ? "left-0" : "right-0"
+                      }`}
                     >
                       <Heart
                         size={13}

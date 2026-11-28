@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Tag, Leaf, RotateCcw, Users, Gift, Clock } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import "../index.css";
 import perfumes from "../assets/perfumes.png";
 import perfumes1 from "../assets/perfumes1.png";
@@ -11,26 +12,26 @@ import notes2 from "../assets/notes2.png";
 import notes3 from "../assets/notes3.png";
 
 const highlights = [
-  { icon: Tag, label: "Size to suit", value: "30–100ml" },
-  { icon: Leaf, label: "Scent families", value: "4 families" },
-  { icon: RotateCcw, label: "Easy 14-day returns", value: "14 days" },
+  { icon: Tag, label: "storySizeLabel", value: "storySizeValue" },
+  { icon: Leaf, label: "storyFamiliesLabel", value: "storyFamiliesValue" },
+  { icon: RotateCcw, label: "storyReturnsLabel", value: "storyReturnsValue" },
 ];
 
 const ideas = [
   {
     icon: Users,
-    title: "Welcoming",
-    text: "Scents for different moods, moments and ways of living.",
+    title: "storyIdea1Title",
+    text: "storyIdea1Text",
   },
   {
     icon: Gift,
-    title: "Curated",
-    text: "Original bottles, original brands. We curate the fragrance houses we trust.",
+    title: "storyIdea2Title",
+    text: "storyIdea2Text",
   },
   {
     icon: Clock,
-    title: "Timeless",
-    text: "Beautiful scents and rituals that go beyond a season.",
+    title: "storyIdea3Title",
+    text: "storyIdea3Text",
   },
 ];
 
@@ -38,19 +39,19 @@ const notesImgs = [notes1, notes2, notes3];
 
 const details = [
   {
-    label: "The selection",
-    text: "Designer favourites and niche discoveries.",
+    label: "storyDetail1Label",
+    text: "storyDetail1Text",
     img: perfume3,
     alt: "Dior Sauvage",
   },
   {
-    label: "The notes",
-    text: "International fragrance families and carefully selected scent profiles.",
+    label: "storyDetail2Label",
+    text: "storyDetail2Text",
     notes: true,
   },
   {
-    label: "The originals",
-    text: "Original packaging, as the brand intended.",
+    label: "storyDetail3Label",
+    text: "storyDetail3Text",
     img: perfume2,
     alt: "Dior J'adore",
   },
@@ -93,6 +94,8 @@ function Reveal({ children, delay = 0, variant = "up", className = "" }) {
 
 // Navbar and Footer come from <Layout />, so they are not rendered here.
 export default function OurStory() {
+  const { t } = useTranslation();
+
   return (
     <main className="overflow-x-hidden text-[#2a1a1c]">
       {/* Iconic brands */}
@@ -100,21 +103,19 @@ export default function OurStory() {
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-6 py-12 md:px-[7%] lg:grid-cols-[48fr_42fr] lg:gap-[8%] lg:py-[5.5%]">
           <div className="order-2 lg:order-1">
             <h1 className="animate-fade-up font-script text-[clamp(40px,4.6vw,84px)] leading-[1.05]">
-              Iconic brands.
+              {t("storyHeroTitleLine1")}
               <br />
-              Chosen for you.
+              {t("storyHeroTitleLine2")}
             </h1>
             <p className="animate-fade-up delay-100 mt-6 max-w-[27em] text-[13px] leading-[1.6] md:text-[14px]">
-              GLAMORA brings you original imported perfumes from international
-              brands. Discover favourites and niche discoveries, selected for
-              you.
+              {t("storyHeroDescription")}
             </p>
           </div>
 
           <div className="animate-fade-up delay-200 order-1 overflow-hidden rounded-[40px] lg:order-2">
             <img
               src={perfumes1}
-              alt="Perfume bottles arranged among botanical shadows"
+              alt={t("storyHeroImageAlt")}
               className="aspect-[0.97/1] w-full object-cover transition-transform duration-700 ease-out hover:scale-105"
             />
           </div>
@@ -127,7 +128,7 @@ export default function OurStory() {
           <Reveal variant="scale" className="overflow-hidden rounded-[45px]">
             <img
               src={perfumes}
-              alt="Perfume bottles with butterflies and botanical details"
+              alt={t("storyFragranceImageAlt")}
               className="aspect-square w-full object-cover transition-transform duration-700 ease-out hover:scale-105"
             />
           </Reveal>
@@ -135,13 +136,12 @@ export default function OurStory() {
           <div>
             <Reveal>
               <h2 className="font-script text-[clamp(36px,3.9vw,72px)] leading-[1.25]">
-                Fragrance for every mood and
-                <br className="hidden md:block" /> every season.
+                {t("storyFragranceTitleLine1")}
+                <br className="hidden md:block" />
+                {t("storyFragranceTitleLine2")}
               </h2>
               <p className="mt-5 max-w-[34em] text-[13px] leading-[1.6] text-[#3a2a2d] md:text-[14px]">
-                Explore fragrances for her, for him and for everyone. From
-                bright citrus to rich oud, discover a scent for slow mornings,
-                special evenings and the days in between.
+                {t("storyFragranceDescription")}
               </p>
             </Reveal>
 
@@ -150,10 +150,10 @@ export default function OurStory() {
                 <Reveal key={label} delay={i * 110}>
                   <div className="font-mono-label flex items-center gap-1.5 text-[8px] uppercase tracking-wide text-[#8a3b2a] md:text-[9px]">
                     <Icon size={11} strokeWidth={1.5} className="shrink-0" />
-                    <span>{label}</span>
+                    <span>{t(label)}</span>
                   </div>
                   <p className="font-mono-label mt-2 text-[12px] md:text-[14px]">
-                    {value}
+                    {t(value)}
                   </p>
                 </Reveal>
               ))}
@@ -167,9 +167,9 @@ export default function OurStory() {
         <div className="mx-auto grid max-w-[1440px] items-center gap-6 px-6 py-12 md:grid-cols-2 md:gap-10 md:px-[7%] lg:py-[3.5%]">
           <Reveal>
             <h2 className="font-script text-[clamp(38px,4vw,72px)] leading-[1.1]">
-              Many brands.
+              {t("storyDestinationTitleLine1")}
               <br />
-              One destination.
+              {t("storyDestinationTitleLine2")}
             </h2>
           </Reveal>
 
@@ -177,15 +177,9 @@ export default function OurStory() {
             delay={140}
             className="max-w-[30em] text-[12px] leading-[1.45] text-[#2a1a1c] md:text-[13px]"
           >
-            <p>
-              Discover original fragrances from international houses. GLAMORA
-              brings different brands, scent families and personal favourites
-              together.
-            </p>
-            <p className="mt-4">International brands: original fragrances.</p>
-            <p className="mt-4">
-              GLAMORA: carefully selected imported perfumes.
-            </p>
+            <p>{t("storyDestinationDescription")}</p>
+            <p className="mt-4">{t("storyDestinationLine2")}</p>
+            <p className="mt-4">{t("storyDestinationLine3")}</p>
           </Reveal>
         </div>
       </section>
@@ -195,7 +189,7 @@ export default function OurStory() {
         <div className="mx-auto max-w-[1440px] px-6 py-10 md:px-[7%] lg:py-[3.5%]">
           <Reveal>
             <p className="font-script text-[clamp(26px,2.7vw,50px)] leading-tight text-[#f4256b]">
-              Original. Imported. Thoughtfully selected.
+              {t("storySelectionHeading")}
             </p>
           </Reveal>
 
@@ -211,8 +205,9 @@ export default function OurStory() {
             <div>
               <Reveal>
                 <h3 className="font-serif text-[clamp(28px,2.9vw,52px)] font-medium leading-[1.05] text-[#5a4a4d]">
-                  Three ideas guide the way we
-                  <br className="hidden lg:block" /> select fragrances.
+                  {t("storyIdeasHeadingLine1")}
+                  <br className="hidden lg:block" />
+                  {t("storyIdeasHeadingLine2")}
                 </h3>
               </Reveal>
 
@@ -225,10 +220,10 @@ export default function OurStory() {
                       </span>
                       <div>
                         <p className="font-serif text-[17px] leading-tight">
-                          {title}
+                          {t(title)}
                         </p>
                         <p className="mt-1 text-[10px] text-[#6b5b5e]">
-                          {text}
+                          {t(text)}
                         </p>
                       </div>
                     </li>
@@ -245,7 +240,7 @@ export default function OurStory() {
         <div className="mx-auto max-w-[1440px] px-6 py-12 md:px-[7%] lg:py-[3.5%]">
           <Reveal>
             <h2 className="text-center font-script text-[clamp(30px,2.9vw,54px)] leading-tight">
-              Details are the luxury.
+              {t("storyDetailsHeading")}
             </h2>
           </Reveal>
 
@@ -281,9 +276,9 @@ export default function OurStory() {
                   )}
                 </div>
                 <p className="font-mono-label mt-5 text-[8px] uppercase tracking-wide text-[#f4256b]">
-                  {d.label}
+                  {t(d.label)}
                 </p>
-                <p className="mt-2 text-[10px] text-[#6b5b5e]">{d.text}</p>
+                <p className="mt-2 text-[10px] text-[#6b5b5e]">{t(d.text)}</p>
               </Reveal>
             ))}
           </div>

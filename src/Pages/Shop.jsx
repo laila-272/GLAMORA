@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import ProductListing from "./ProductListing";
 import { getProducts } from "../Services/productService.js";
 
@@ -10,6 +11,8 @@ const GENDERS = {
 };
 
 export default function Shop() {
+  const { t } = useTranslation();
+
   const [params] = useSearchParams();
   const gender = GENDERS[params.get("category")] || "";
 
@@ -39,7 +42,7 @@ export default function Shop() {
   if (loading) {
     return (
       <main className="mx-auto max-w-[1240px] px-4 py-20 text-center">
-        <p className="text-sm text-[#5a4a4d]">Loading products...</p>
+        <p className="text-sm text-[#5a4a4d]">{t("loadingProducts")}</p>
       </main>
     );
   }
@@ -47,7 +50,7 @@ export default function Shop() {
   if (error) {
     return (
       <main className="mx-auto max-w-[1240px] px-4 py-20 text-center">
-        <p className="text-sm text-red-600">{error}</p>
+        <p className="text-sm text-red-600">{t("loadProductsError")}</p>
       </main>
     );
   }
@@ -56,12 +59,12 @@ export default function Shop() {
     <ProductListing
       key={gender}
       crumbs={[
-        { label: "Home", to: "/" },
-        { label: "Shop all", to: "/shop" },
-        { label: "New arrivals" },
+        { label: t("home"), to: "/" },
+        { label: t("shopAll"), to: "/shop" },
+        { label: t("newIn") },
       ]}
-      title="shop all"
-      subtitle="Selection of imported originals."
+      title={t("shopAllTitle")}
+      subtitle={t("shopAllSubtitle")}
       items={products}
       showBrand
       initialGender={gender}
