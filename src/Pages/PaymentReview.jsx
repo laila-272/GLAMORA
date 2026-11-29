@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, Wallet } from "lucide-react";
 
 import { useCart, egp } from "../Context/CartContext.jsx";
+import { useAuth } from "../Context/AuthContext.jsx";
 import { CheckoutSteps } from "./CheckoutParts";
 import { createOrder } from "../Services/OrdersService.js";
 
@@ -187,8 +188,16 @@ function PaymentOrderSummary() {
 }
 
 export default function PaymentReview() {
-  const { cartItems, total, productsLoading, productsError, clearCart } =
-    useCart();
+  const {
+    cartItems,
+    total,
+    productsLoading,
+    productsError,
+    clearCart,
+    selectedGovernorate,
+  } = useCart();
+
+  const { isAuthenticated, openAuth } = useAuth();
 
   const [order, setOrder] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -200,6 +209,12 @@ export default function PaymentReview() {
 
   const placeOrder = async () => {
     if (submittingRef.current) return;
+
+    // Require authentication before creating an order.
+    if (!isAuthenticated) {
+      openAuth();
+      return;
+    }
 
     if (!cartItems.length) {
       setError("Your cart is empty.");
@@ -213,7 +228,7 @@ export default function PaymentReview() {
       values.email,
       values.street,
       values.area,
-      values.city,
+      selectedGovernorate?.name,
     ];
 
     if (requiredFields.some((value) => !String(value || "").trim())) {
@@ -226,8 +241,14 @@ export default function PaymentReview() {
     setError("");
 
     try {
-      // Create order first.
-      const createdOrder = await createOrder(values, cartItems);
+      // Create order using the selected governorate name.
+      const createdOrder = await createOrder(
+        {
+          ...values,
+          city: selectedGovernorate.name,
+        },
+        cartItems,
+      );
 
       // Clear cart only after successful order creation.
       const cleared = await clearCart();
@@ -242,6 +263,8 @@ export default function PaymentReview() {
       setOrder(createdOrder);
     } catch (err) {
       console.error("Failed to create order:", err);
+      console.log("422 Response:", err.response?.data);
+      console.log("Request Payload:", err.config?.data);
 
       const message =
         err.response?.data?.message ||

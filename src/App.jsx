@@ -25,7 +25,7 @@ import Contact from "./Pages/Account/Contact";
 import NotFound from "./Pages/Account/NotFound";
 import Search from "./Pages/Search";
 import PaymentReview from "./Pages/PaymentReview";
-
+import RequireAuth from "./Components/RequireAuth.jsx";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -35,7 +35,14 @@ const router = createBrowserRouter([
       { path: "shop", element: <Shop /> },
       { path: "product/:productId", element: <ProductDetails /> },
       { path: "cart", element: <Cart /> },
-      { path: "checkout", element: <Checkout /> },
+      {
+        path: "checkout",
+        element: (
+          <RequireAuth>
+            <Checkout />
+          </RequireAuth>
+        ),
+      },
       { path: "delivery-returns", element: <DeliveryReturns /> },
       { path: "account", element: <PersonalDetails /> },
       { path: "account/orders", element: <MyOrders /> },
@@ -50,7 +57,14 @@ const router = createBrowserRouter([
       { path: "our-story", element: <OurStory /> },
       { path: "contact", element: <Contact /> },
       { path: "search", element: <Search /> },
-      { path: "payment-review", element: <PaymentReview /> },
+      {
+        path: "payment-review",
+        element: (
+          <RequireAuth>
+            <PaymentReview />
+          </RequireAuth>
+        ),
+      },
       { path: "*", element: <NotFound /> },
     ],
   },

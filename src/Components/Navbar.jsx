@@ -203,7 +203,6 @@ export default function Navbar() {
     ? `https://gallant-lightyellow-raccoon-71.hostingersite.com/storage/${settings.logo}`
     : Logo;
   const storeName = settings?.name || "GLAMORA";
-  console.log("Logo from API:", settings?.logo);
   const closeAll = useCallback(() => {
     setMega({ open: false, pinned: false });
     setMobileOpen(false);

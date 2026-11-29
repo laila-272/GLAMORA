@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart, egp } from "../Context/CartContext.jsx";
+import { useAuth } from "../Context/AuthContext.jsx";
 import { ChevronDown, Check } from "lucide-react";
 
 const inputCls =
@@ -48,7 +48,6 @@ export function Field({ id, label, className = "", children }) {
     </div>
   );
 }
-
 
 export function SelectInput({
   id,
@@ -98,7 +97,6 @@ export function SelectInput({
   );
 }
 
-
 export function CheckoutSteps({ current = 1 }) {
   const steps = ["Contact & delivery", "Payment & review", "Confirmation"];
 
@@ -140,27 +138,21 @@ export function CheckoutSteps({ current = 1 }) {
 }
 
 export function GuestBanner() {
-  const [note, setNote] = useState(false);
+  const { user } = useAuth();
 
   return (
-    <section className="flex items-center justify-between gap-4 rounded-2xl bg-[#fff5f8] px-5 py-4">
-      <div>
-        <h2 className="text-[11px] font-semibold">Continue as a guest</h2>
-
-        <p className="mt-1 text-[9px] text-[#6d656c]">
-          {note
-            ? "Sign in isn't available yet — you can keep going as a guest."
-            : "No account needed. Already part of GLAMORA?"}
-        </p>
+    <section className="flex items-center gap-4 rounded-2xl bg-[#fff5f8] px-5 py-4">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#f72568]">
+        <Check size={17} />
       </div>
 
-      <button
-        type="button"
-        onClick={() => setNote(true)}
-        className="h-7 shrink-0 rounded-full border border-[#eae7e9] bg-white px-5 text-[10px] font-medium"
-      >
-        Sign in
-      </button>
+      <div className="min-w-0">
+        <h2 className="text-[11px] font-semibold">You're signed in</h2>
+
+        <p className="mt-1 break-all text-[9px] text-[#6d656c]">
+          {user?.email || "Your account is ready for checkout."}
+        </p>
+      </div>
     </section>
   );
 }
@@ -212,7 +204,6 @@ export function ContactForm({ values, onChange }) {
     </section>
   );
 }
-
 
 export function DeliveryForm({ values, onChange }) {
   const { governorates, governoratesLoading, governoratesError } = useCart();
@@ -269,6 +260,7 @@ export function DeliveryForm({ values, onChange }) {
               <p className="text-[10px] text-red-500">
                 Unable to load governorates.
               </p>
+
               <button
                 type="button"
                 onClick={() => window.location.reload()}
@@ -319,8 +311,6 @@ export function DeliveryForm({ values, onChange }) {
     </section>
   );
 }
-
-
 
 export function DeliveryOption() {
   const { deliveryFee, selectedGovernorate } = useCart();

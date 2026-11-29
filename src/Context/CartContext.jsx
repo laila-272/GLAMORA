@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 
-import api from "../Services/api.js";
+import api, { saveGuestToken } from "../Services/api.js";
 import { useAuth } from "./AuthContext.jsx";
 
 export const FREE_DELIVERY_THRESHOLD = 2000;
@@ -208,12 +208,19 @@ export function CartProvider({ children }) {
       try {
         setCartError(null);
 
-        await api.post("/cart/items", {
+        const response = await api.post("/cart/items", {
           product_id: Number(productId),
           quantity: qty,
         });
 
+        // Save the guest token returned by the backend.
+        if (!isAuthenticated && response.data?.guest_token) {
+          saveGuestToken(response.data.guest_token);
+        }
+
+        // Fetch the cart after saving the guest token.
         await fetchCart();
+
         return true;
       } catch (error) {
         console.error("Failed to add product to cart:", error);
@@ -221,7 +228,7 @@ export function CartProvider({ children }) {
         return false;
       }
     },
-    [fetchCart],
+    [fetchCart, isAuthenticated],
   );
 
   // DELETE /cart/items/{productId}
