@@ -1,27 +1,16 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Minus, Plus } from "lucide-react";
+
 import {
   useCart,
   egp,
   FREE_DELIVERY_THRESHOLD,
 } from "../Context/CartContext.jsx";
 
-const WORDS = [
-  "",
-  "One",
-  "Two",
-  "Three",
-  "Four",
-  "Five",
-  "Six",
-  "Seven",
-  "Eight",
-  "Nine",
-  "Ten",
-];
-
 export default function Cart() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const {
@@ -47,10 +36,10 @@ export default function Cart() {
 
   const subtitle =
     n === 0
-      ? "Your bag is waiting for its first scent."
-      : `${WORDS[n] || n} favourite ${
-          n === 1 ? "scent" : "scents"
-        }, ready to become your own.`;
+      ? t("cartPage.emptySubtitle")
+      : n === 1
+        ? t("cartPage.oneScentSubtitle")
+        : t("cartPage.manyScentsSubtitle", { count: n });
 
   const remaining = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
 
@@ -72,43 +61,47 @@ export default function Cart() {
 
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-16 pt-3 text-[#292329] md:px-6">
-      <nav className="text-[10px] text-[#888087]" aria-label="Breadcrumb">
+      <nav
+        className="text-[10px] text-[#888087]"
+        aria-label={t("cartPage.breadcrumb")}
+      >
         <Link to="/" className="hover:underline">
-          Home
+          {t("cartPage.home")}
         </Link>{" "}
-        / <span>Your cart</span>
+        / <span>{t("cartPage.title")}</span>
       </nav>
 
       <header className="mt-5 border-b border-[#f1eeef] pb-5">
         <h1 className="font-serif text-[40px] font-medium leading-none md:text-[52px]">
-          Your cart
+          {t("cartPage.title")}
         </h1>
 
         <p className="mt-4 text-[14px] text-[#6d656c]">
-          {productsLoading ? "Loading your bag..." : subtitle}
+          {productsLoading ? t("cartPage.loadingBag") : subtitle}
         </p>
       </header>
 
       {productsLoading ? (
         <div className="py-20 text-center text-[13px] text-[#6d656c]">
-          Loading products...
+          {t("cartPage.loadingProducts")}
         </div>
       ) : productsError ? (
         <div className="py-20 text-center">
-          <p className="font-serif text-2xl">Unable to load your cart.</p>
+          <p className="font-serif text-2xl">{t("cartPage.loadError")}</p>
+
           <p className="mt-3 text-[12px] text-[#6d656c]">
-            Please check your connection and try again.
+            {t("cartPage.connectionError")}
           </p>
         </div>
       ) : n === 0 ? (
         <div className="py-20 text-center">
-          <p className="font-serif text-2xl">Your bag is empty.</p>
+          <p className="font-serif text-2xl">{t("cartPage.emptyTitle")}</p>
 
           <Link
             to="/shop"
             className="mt-4 inline-block text-[12px] underline underline-offset-2"
           >
-            Continue shopping →
+            {t("cartPage.continueShopping")} →
           </Link>
         </div>
       ) : (
@@ -117,11 +110,11 @@ export default function Cart() {
           <section>
             <div className="flex items-center justify-between text-[12px]">
               <span className="font-medium">
-                {cartCount} {cartCount === 1 ? "item" : "items"}
+                {t("cartPage.itemsCount", { count: cartCount })}
               </span>
 
               <Link to="/shop" className="underline underline-offset-2">
-                Continue shopping →
+                {t("cartPage.continueShopping")} →
               </Link>
             </div>
 
@@ -158,8 +151,8 @@ export default function Cart() {
                       </Link>
 
                       <p className="mt-2 text-[11px] text-[#888087]">
-                        {item.product.family?.name} · {item.product.size} · Qty{" "}
-                        {item.qty}
+                        {item.product.family?.name} · {item.product.size} ·{" "}
+                        {t("cartPage.quantity")} {item.qty}
                       </p>
 
                       <p className="mt-1.5 text-[12px] font-semibold">
@@ -169,7 +162,7 @@ export default function Cart() {
                       <div className="mt-2 flex h-9 w-[110px] items-center justify-between rounded-full border border-[#292329] px-3">
                         <button
                           type="button"
-                          aria-label="Decrease quantity"
+                          aria-label={t("cartPage.decreaseQuantity")}
                           onClick={() => updateQuantity(item.key, item.qty - 1)}
                           disabled={item.qty <= 1}
                           className="disabled:opacity-30"
@@ -183,7 +176,7 @@ export default function Cart() {
 
                         <button
                           type="button"
-                          aria-label="Increase quantity"
+                          aria-label={t("cartPage.increaseQuantity")}
                           onClick={() => updateQuantity(item.key, item.qty + 1)}
                         >
                           <Plus size={11} />
@@ -196,7 +189,7 @@ export default function Cart() {
                       onClick={() => removeFromCart(item.key)}
                       className="self-center text-[11px] underline underline-offset-2"
                     >
-                      Remove
+                      {t("cartPage.remove")}
                     </button>
                   </li>
                 );
@@ -207,13 +200,16 @@ export default function Cart() {
             <div className="mt-4 rounded-2xl bg-[#faf8f3] p-5">
               <p className="text-[13px] font-semibold text-[#5b6a46]">
                 {remaining > 0
-                  ? `You're ${egp(remaining)} away from free delivery.`
-                  : "Free delivery unlocked — your order ships on us."}
+                  ? t("cartPage.freeDeliveryRemaining", {
+                      amount: egp(remaining),
+                    })
+                  : t("cartPage.freeDeliveryUnlocked")}
               </p>
 
               <div
                 className="mt-3 h-1 w-full overflow-hidden rounded-full bg-[#f6dfe6]"
                 role="progressbar"
+                aria-label={t("cartPage.freeDeliveryProgress")}
                 aria-valuemin={0}
                 aria-valuemax={FREE_DELIVERY_THRESHOLD}
                 aria-valuenow={Math.min(subtotal, FREE_DELIVERY_THRESHOLD)}
@@ -225,8 +221,8 @@ export default function Cart() {
               </div>
 
               <p className="mt-3 text-[10px] text-[#6d656c]">
-                {egp(subtotal)} of {egp(FREE_DELIVERY_THRESHOLD)} · Based on
-                merchandise subtotal.
+                {egp(subtotal)} {t("cartPage.of")} {egp(FREE_DELIVERY_THRESHOLD)} ·{" "}
+                {t("cartPage.merchandiseSubtotal")}
               </p>
             </div>
           </section>
@@ -234,28 +230,30 @@ export default function Cart() {
           {/* Summary */}
           <aside className="self-start rounded-2xl bg-[#fff6f8] p-6">
             <h2 className="font-serif text-[22px] font-semibold leading-none">
-              Order summary
+              {t("cartPage.orderSummary")}
             </h2>
 
             <dl className="mt-5 grid grid-cols-[1fr_1fr] gap-y-3 text-[12px] text-[#6d656c]">
-              <dt>Subtotal</dt>
+              <dt>{t("cartPage.subtotal")}</dt>
               <dd className="font-medium text-[#292329]">{egp(subtotal)}</dd>
 
               {discount > 0 && (
                 <>
-                  <dt>Promo ({promo.code})</dt>
+                  <dt>
+                    {t("cartPage.promo")} ({promo.code})
+                  </dt>
                   <dd className="font-medium text-[#5b6a46]">
                     −{egp(discount)}
                   </dd>
                 </>
               )}
 
-              <dt>Delivery</dt>
+              <dt>{t("cartPage.delivery")}</dt>
               <dd className="font-medium text-[#292329]">{egp(deliveryFee)}</dd>
             </dl>
 
             <div className="mt-4 grid grid-cols-[1fr_1fr] items-baseline border-t border-[#f1dfe5] pt-4">
-              <span className="text-[16px]">Total</span>
+              <span className="text-[16px]">{t("cartPage.total")}</span>
 
               <span className="text-[20px] font-semibold">{egp(total)}</span>
             </div>
@@ -263,7 +261,7 @@ export default function Cart() {
             {/* Promo code */}
             <div className="mt-6">
               <label htmlFor="promo" className="text-[11px] font-medium">
-                Promo code
+                {t("cartPage.promoCode")}
               </label>
 
               <div className="mt-2 flex gap-2">
@@ -272,7 +270,7 @@ export default function Cart() {
                   value={code}
                   onChange={(event) => setCode(event.target.value)}
                   onKeyDown={(event) => event.key === "Enter" && onApply()}
-                  placeholder="Enter code"
+                  placeholder={t("cartPage.enterCode")}
                   disabled={!!promo}
                   className="h-9 min-w-0 flex-1 rounded-full border border-[#eae7e9] bg-white px-4 text-[11px] outline-none disabled:bg-[#faf6f7]"
                 />
@@ -283,7 +281,7 @@ export default function Cart() {
                   disabled={!!promo}
                   className="h-9 rounded-full border border-[#eae7e9] bg-white px-5 text-[11px] disabled:opacity-40"
                 >
-                  Apply
+                  {t("cartPage.apply")}
                 </button>
               </div>
 
@@ -298,10 +296,13 @@ export default function Cart() {
                 role="status"
               >
                 {promo
-                  ? `${promo.code} applied: ${promo.label}.`
+                  ? t("cartPage.promoApplied", {
+                      code: promo.code,
+                      label: promo.label,
+                    })
                   : feedback
                     ? feedback.message
-                    : "No promo code applied."}
+                    : t("cartPage.noPromo")}
 
                 {promo && (
                   <button
@@ -309,7 +310,7 @@ export default function Cart() {
                     onClick={onRemovePromo}
                     className="ml-2 text-[#292329] underline"
                   >
-                    Remove
+                    {t("cartPage.remove")}
                   </button>
                 )}
               </p>
@@ -320,18 +321,18 @@ export default function Cart() {
               onClick={() => navigate("/checkout")}
               className="mt-5 h-11 w-full rounded-full bg-[#f32970] text-[12px] font-medium text-white"
             >
-              Continue to checkout →
+              {t("cartPage.checkout")} →
             </button>
 
             <p className="mt-5 text-[10px] text-[#6d656c]">
-              Cash on delivery available. Easy 14-day returns.
+              {t("cartPage.paymentAndReturns")}
             </p>
 
             <Link
               to="/delivery-returns"
               className="mt-4 inline-block text-[11px] underline underline-offset-2"
             >
-              Delivery &amp; returns
+              {t("cartPage.deliveryReturns")}
             </Link>
           </aside>
         </div>

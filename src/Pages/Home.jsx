@@ -23,7 +23,7 @@ const collections = [
     label: "collection1Label",
     title: "collection1Title",
     cta: "collection1Cta",
-    href: "/shop?category=women",
+    href: "/shop?type=women",
   },
   {
     img: menImg,
@@ -31,7 +31,7 @@ const collections = [
     label: "collection2Label",
     title: "collection2Title",
     cta: "collection2Cta",
-    href: "/shop?category=men",
+    href: "/shop?type=men",
   },
   {
     img: giftImg,
@@ -44,9 +44,9 @@ const collections = [
 ];
 
 const categories = [
-  { label: "women", img: womenImg, href: "/shop?category=women" },
-  { label: "men", img: menImg, href: "/shop?category=men" },
-  { label: "unisex", img: unisexImg, href: "/shop?category=unisex" },
+  { label: "women", img: womenImg, href: "/shop?type=women" },
+  { label: "men", img: menImg, href: "/shop?type=men" },
+  { label: "unisex", img: unisexImg, href: "/shop?type=unisex" },
   { label: "newIn", img: newImg, href: "/shop?filter=new" },
   { label: "giftIdeas", img: giftImg, href: "/shop?filter=gifts" },
 ];
@@ -174,7 +174,7 @@ export default function Home() {
                 lg:text-[clamp(13px,1.05vw,18px)]
               "
             >
-              <p>{settings?.tagline || t("heroDescription")}</p>{" "}
+              {settings?.tagline || t("heroDescription")}
             </p>
 
             <div
@@ -217,7 +217,7 @@ export default function Home() {
       </section>
 
       {/* Marquee */}
-      <div className="flex h-9 items-center overflow-hidden bg-[#f59ac0] sm:h-10">
+      {/* <div className="flex h-9 items-center overflow-hidden bg-[#f59ac0] sm:h-10">
         <div className="marquee-track flex shrink-0 whitespace-nowrap text-[10px] font-medium uppercase tracking-wider sm:text-[11px]">
           {[0, 1].map((k) => (
             <div
@@ -233,7 +233,7 @@ export default function Home() {
             </div>
           ))}
         </div>
-      </div>
+      </div> */}
 
       {/* Categories */}
       <section className="bg-white px-5 py-10 sm:px-8 md:py-12">
@@ -280,7 +280,7 @@ export default function Home() {
             </p>
 
             <a
-              href="/about"
+              href="/our-story"
               className="group mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium underline underline-offset-4 sm:text-[13px]"
             >
               {t("readOurStory")}{" "}

@@ -26,6 +26,7 @@ export const DEFAULT_PROFILE = {
 const STORAGE_KEY = "glamora-account-v1";
 const ADDRESS_KEY = "glamora-addresses-v1";
 const PREFS_KEY = "glamora-preferences-v1";
+const GUEST_FAVORITES_KEY = "glamora-wishlist-v1";
 
 export const DEFAULT_PREFS = {
   arrivals: true,
@@ -67,6 +68,22 @@ function loadAddresses() {
   }
 }
 
+function loadGuestFavorites() {
+  try {
+    const data = JSON.parse(localStorage.getItem(GUEST_FAVORITES_KEY) || "[]");
+
+    return Array.isArray(data)
+      ? [
+          ...new Set(
+            data.map(Number).filter((id) => Number.isInteger(id) && id > 0),
+          ),
+        ]
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 // Ensure exactly one default address whenever the list is not empty.
 const normalize = (list) =>
   list.length && !list.some((address) => address.isDefault)
@@ -85,33 +102,64 @@ export function AccountProvider({ children }) {
   const [addresses, setAddresses] = useState(loadAddresses);
   const [preferences, setPreferences] = useState(loadPrefs);
 
-  // Favorites API state.
-  const [savedIds, setSavedIds] = useState([]);
+  // Favorites state.
+  const [savedIds, setSavedIds] = useState(() =>
+    isAuthenticated ? [] : loadGuestFavorites(),
+  );
+
   const [favoritesLoading, setFavoritesLoading] = useState(
     Boolean(isAuthenticated),
   );
+
   const [favoritesError, setFavoritesError] = useState("");
 
   // Prevent duplicate requests for the same product.
   const pendingFavorites = useRef(new Set());
 
-  // Fetch favorites from backend.
+  // Fetch favorites and sync guest favorites after login.
   const fetchSaved = useCallback(async () => {
     try {
       setFavoritesLoading(true);
       setFavoritesError("");
 
-     
-
       const favorites = await getFavorites();
 
-     
+      const serverIds = favorites
+        .map((product) => Number(product.id))
+        .filter((id) => Number.isInteger(id) && id > 0);
 
-      const ids = favorites.map((product) => Number(product.id));
+      const guestIds = loadGuestFavorites();
+      const syncedIds = [...serverIds];
+      const failedIds = [];
 
-      setSavedIds(ids);
+      // Add guest favorites to the logged-in account.
+      for (const productId of guestIds) {
+        if (syncedIds.includes(productId)) {
+          continue;
+        }
+
+        try {
+          await addFavorite(productId);
+          syncedIds.push(productId);
+        } catch (error) {
+          console.error(`Failed to sync guest favorite ${productId}:`, error);
+
+          failedIds.push(productId);
+        }
+      }
+
+      // Keep failed items locally so they are not lost.
+      if (failedIds.length) {
+        localStorage.setItem(GUEST_FAVORITES_KEY, JSON.stringify(failedIds));
+
+        setFavoritesError("Some favorites could not be synced.");
+      } else {
+        localStorage.removeItem(GUEST_FAVORITES_KEY);
+      }
+
+      setSavedIds([...new Set([...syncedIds, ...failedIds])]);
     } catch (error) {
-      
+      console.error("Failed to fetch favorites:", error);
 
       setFavoritesError(
         error.response?.data?.message ||
@@ -125,7 +173,7 @@ export function AccountProvider({ children }) {
   // Load account data and favorites after authentication.
   useEffect(() => {
     if (!isAuthenticated) {
-      setSavedIds([]);
+      setSavedIds(loadGuestFavorites());
       setFavoritesError("");
       setFavoritesLoading(false);
 
@@ -150,6 +198,13 @@ export function AccountProvider({ children }) {
     fetchSaved();
   }, [isAuthenticated, user, fetchSaved]);
 
+  // Save guest favorites locally.
+  useEffect(() => {
+    if (!isAuthenticated) {
+      localStorage.setItem(GUEST_FAVORITES_KEY, JSON.stringify(savedIds));
+    }
+  }, [savedIds, isAuthenticated]);
+
   // Save profile.
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
@@ -165,17 +220,13 @@ export function AccountProvider({ children }) {
     localStorage.setItem(PREFS_KEY, JSON.stringify(preferences));
   }, [preferences]);
 
-  // Add / Remove favorite through API.
+  // Add / Remove favorites.
   const toggleSaved = useCallback(
     async (id) => {
       const productId = Number(id);
 
       if (!Number.isInteger(productId) || productId <= 0) {
         return;
-      }
-
-      if (!isAuthenticated) {
-        throw new Error("Please login to manage your favorites.");
       }
 
       if (pendingFavorites.current.has(productId)) {
@@ -187,6 +238,21 @@ export function AccountProvider({ children }) {
       const isCurrentlySaved = savedIds.includes(productId);
 
       try {
+        // Guest favorites: localStorage only.
+        if (!isAuthenticated) {
+          setSavedIds((current) =>
+            isCurrentlySaved
+              ? current.filter((savedId) => savedId !== productId)
+              : current.includes(productId)
+                ? current
+                : [...current, productId],
+          );
+
+          setFavoritesError("");
+          return;
+        }
+
+        // Logged-in favorites: Backend API.
         if (isCurrentlySaved) {
           await removeFavorite(productId);
 
@@ -203,7 +269,7 @@ export function AccountProvider({ children }) {
 
         setFavoritesError("");
       } catch (error) {
-        console.error("🔴 Failed to update favorite:", error);
+        console.error("Failed to update favorite:", error);
 
         setFavoritesError(
           error.response?.data?.message || "Failed to update your favorites.",

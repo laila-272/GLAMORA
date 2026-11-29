@@ -1,11 +1,13 @@
-/*import fonts*/
+/* Import fonts */
 @import url('https://fonts.googleapis.com/css2?family=Carattere&display=swap');
 
 @import "tailwindcss";
+
 .font-script {
   font-family: "Carattere", cursive;
   font-weight: 400;
 }
+
 /* Define fonts in Tailwind */
 @theme {
   --font-fraunces: "Fraunces", serif;
@@ -13,6 +15,7 @@
   --font-inter: "Inter", sans-serif;
 }
 
+/* Announcement animation */
 @keyframes announcement-scroll {
   from {
     transform: translateX(0);
@@ -24,13 +27,16 @@
 }
 
 .announcement-track {
+  direction: ltr;
   animation: announcement-scroll 20s linear infinite;
+  will-change: transform;
 }
 
 .announcement-track:hover {
   animation-play-state: paused;
 }
 
+/* Perks animation */
 @keyframes perks-scroll {
   from {
     transform: translateX(0);
@@ -42,9 +48,12 @@
 }
 
 .perks-track {
+  direction: ltr;
   animation: perks-scroll 18s linear infinite;
+  will-change: transform;
 }
 
+/* Dashed border */
 .dashed-border {
   border: none;
   background:
@@ -53,6 +62,7 @@
     linear-gradient(to bottom, #000 50%, transparent 50%) left / 1px 12px repeat-y,
     linear-gradient(to bottom, #000 50%, transparent 50%) right / 1px 12px repeat-y;
 }
+
 /* Global Scrollbar */
 * {
   scrollbar-width: thin;

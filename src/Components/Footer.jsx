@@ -9,9 +9,9 @@ const columns = [
   {
     title: "footerShop",
     links: [
-      { label: "footerWomen", href: "#women" },
-      { label: "footerMen", href: "#men" },
-      { label: "footerNewArrivals", href: "#new" },
+      { label: "footerWomen", href: "/shop?type=women" },
+      { label: "footerMen", href: "/shop?type=men" },
+      { label: "footerNewArrivals", href: "/shop" },
     ],
   },
   {

@@ -1,6 +1,8 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CheckCircle2, Package, Wallet } from "lucide-react";
+import { Package, Wallet } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import AccountLayout from "./AccountLayout";
 import Modal from "./Modal";
@@ -19,25 +21,34 @@ const REASONS = [
   "Other",
 ];
 
-const formatDate = (date) => {
+const formatDate = (date, language) => {
   if (!date) return "—";
 
-  return new Date(date).toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
+  return new Date(date).toLocaleDateString(
+    language === "ar" ? "ar-EG" : "en-GB",
+    {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    },
+  );
+};
+
+const formatStatus = (status, t) => {
+  if (!status) return t("orderDetails.unknown");
+
+  const normalized = String(status).toLowerCase();
+
+  return t(`orderDetails.status.${normalized}`, {
+    defaultValue: status
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase()),
   });
 };
 
-const formatStatus = (status) => {
-  if (!status) return "Unknown";
-
-  return status
-    .replaceAll("_", " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-};
-
 function ReturnModal({ order, onClose, onDone }) {
+  const { t } = useTranslation();
+
   const [picked, setPicked] = useState([]);
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
@@ -55,12 +66,12 @@ function ReturnModal({ order, onClose, onDone }) {
     e.preventDefault();
 
     if (!picked.length) {
-      setError("Choose at least one scent to return.");
+      setError(t("orderDetails.returnModal.chooseScent"));
       return;
     }
 
     if (!reason) {
-      setError("Please select a reason.");
+      setError(t("orderDetails.returnModal.selectReason"));
       return;
     }
 
@@ -72,15 +83,20 @@ function ReturnModal({ order, onClose, onDone }) {
   };
 
   return (
-    <Modal title="Request a return" onClose={onClose}>
+    <Modal
+      title={t("orderDetails.returnModal.title")}
+      onClose={onClose}
+    >
       <form onSubmit={submit}>
         <p className="mt-3 text-[11px] text-[#6d656c]">
-          Easy 14-day returns for {order.order_number}.
+          {t("orderDetails.returnModal.description", {
+            orderNumber: order.order_number,
+          })}
         </p>
 
         <fieldset className="mt-5">
           <legend className="mb-2 text-[10px] font-medium">
-            Which scents would you like to return?
+            {t("orderDetails.returnModal.whichScents")}
           </legend>
 
           {order.items.map((item) => (
@@ -94,8 +110,8 @@ function ReturnModal({ order, onClose, onDone }) {
                 onChange={() => toggle(item.id)}
                 className="accent-[#f72568]"
               />
-              {item.product_name} · {item.product?.size || "—"} · Qty{" "}
-              {item.quantity}
+              {item.product_name} · {item.product?.size || "—"} ·{" "}
+              {t("orderDetails.qty")} {item.quantity}
             </label>
           ))}
         </fieldset>
@@ -104,7 +120,7 @@ function ReturnModal({ order, onClose, onDone }) {
           htmlFor="reason"
           className="mb-2 mt-4 block text-[10px] font-medium"
         >
-          Reason
+          {t("orderDetails.returnModal.reason")}
         </label>
 
         <select
@@ -115,12 +131,12 @@ function ReturnModal({ order, onClose, onDone }) {
           className={`${inputCls} h-10`}
         >
           <option value="" disabled>
-            Select a reason
+            {t("orderDetails.returnModal.selectReasonPlaceholder")}
           </option>
 
           {REASONS.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {t(`orderDetails.returnModal.reasons.${REASONS.indexOf(item)}`)}
             </option>
           ))}
         </select>
@@ -129,7 +145,7 @@ function ReturnModal({ order, onClose, onDone }) {
           htmlFor="details"
           className="mb-2 mt-4 block text-[10px] font-medium"
         >
-          Tell us why (optional)
+          {t("orderDetails.returnModal.details")}
         </label>
 
         <textarea
@@ -152,7 +168,7 @@ function ReturnModal({ order, onClose, onDone }) {
             type="submit"
             className="h-10 rounded-full bg-[#f72568] px-6 text-[12px] font-medium text-white"
           >
-            Submit request
+            {t("orderDetails.returnModal.submit")}
           </button>
 
           <button
@@ -160,7 +176,7 @@ function ReturnModal({ order, onClose, onDone }) {
             onClick={onClose}
             className="text-[12px] text-[#f72568]"
           >
-            Cancel
+            {t("orderDetails.cancel")}
           </button>
         </div>
       </form>
@@ -169,6 +185,7 @@ function ReturnModal({ order, onClose, onDone }) {
 }
 
 function ContactModal({ order, onClose, onDone }) {
+  const { t, i18n } = useTranslation();
   const { profile } = useAccount();
 
   const [email, setEmail] = useState(profile?.email || order.email || "");
@@ -180,17 +197,23 @@ function ContactModal({ order, onClose, onDone }) {
   };
 
   return (
-    <Modal title="Contact about this order" onClose={onClose}>
+    <Modal
+      title={t("orderDetails.contactModal.title")}
+      onClose={onClose}
+    >
       <form onSubmit={submit}>
         <p className="mt-3 text-[11px] text-[#6d656c]">
-          Order {order.order_number} · {formatDate(order.created_at)}
+          {t("orderDetails.contactModal.orderInfo", {
+            orderNumber: order.order_number,
+            date: formatDate(order.created_at, i18n.language),
+          })}
         </p>
 
         <label
           htmlFor="c-email"
           className="mb-2 mt-5 block text-[10px] font-medium"
         >
-          Your email
+          {t("orderDetails.contactModal.email")}
         </label>
 
         <input
@@ -206,7 +229,7 @@ function ContactModal({ order, onClose, onDone }) {
           htmlFor="c-msg"
           className="mb-2 mt-4 block text-[10px] font-medium"
         >
-          How can we help?
+          {t("orderDetails.contactModal.message")}
         </label>
 
         <textarea
@@ -223,7 +246,7 @@ function ContactModal({ order, onClose, onDone }) {
             type="submit"
             className="h-10 rounded-full bg-[#f72568] px-6 text-[12px] font-medium text-white"
           >
-            Send message
+            {t("orderDetails.contactModal.send")}
           </button>
 
           <button
@@ -231,7 +254,7 @@ function ContactModal({ order, onClose, onDone }) {
             onClick={onClose}
             className="text-[12px] text-[#f72568]"
           >
-            Cancel
+            {t("orderDetails.cancel")}
           </button>
         </div>
       </form>
@@ -240,6 +263,7 @@ function ContactModal({ order, onClose, onDone }) {
 }
 
 function StatusBadge({ status }) {
+  const { t } = useTranslation();
   const normalized = String(status || "").toLowerCase();
 
   const isDelivered = normalized === "delivered";
@@ -255,12 +279,13 @@ function StatusBadge({ status }) {
             : "bg-amber-50 text-amber-700"
       }`}
     >
-      {formatStatus(status)}
+      {formatStatus(status, t)}
     </span>
   );
 }
 
 export default function OrderDetails() {
+  const { t, i18n } = useTranslation();
   const { orderId } = useParams();
 
   const [order, setOrder] = useState(null);
@@ -289,7 +314,7 @@ export default function OrderDetails() {
         if (!cancelled) {
           setError(
             err.response?.data?.message ||
-              "Unable to load this order. Please try again.",
+              t("orderDetails.loadError"),
           );
         }
       } finally {
@@ -306,17 +331,17 @@ export default function OrderDetails() {
     return () => {
       cancelled = true;
     };
-  }, [orderId]);
+  }, [orderId, t]);
 
   if (loading) {
     return (
       <AccountLayout
         current="orders"
-        title="Loading your order"
-        subtitle="Please wait while we retrieve your order details."
+        title={t("orderDetails.loadingTitle")}
+        subtitle={t("orderDetails.loadingSubtitle")}
       >
         <div className="py-16 text-center text-[12px] text-[#777078]">
-          Loading order details...
+          {t("orderDetails.loading")}
         </div>
       </AccountLayout>
     );
@@ -326,14 +351,14 @@ export default function OrderDetails() {
     return (
       <AccountLayout
         current="orders"
-        title="Order not found"
-        subtitle={error || "We couldn't find that order."}
+        title={t("orderDetails.notFoundTitle")}
+        subtitle={error || t("orderDetails.notFoundSubtitle")}
       >
         <Link
           to="/account/orders"
           className="text-[11px] text-[#f72568] underline underline-offset-2"
         >
-          ← Back to my orders
+          ← {t("orderDetails.backToOrders")}
         </Link>
       </AccountLayout>
     );
@@ -347,7 +372,9 @@ export default function OrderDetails() {
   const address = [
     order.street,
     order.building,
-    order.floor ? `Floor ${order.floor}` : null,
+    order.floor
+      ? `${t("orderDetails.floor")} ${order.floor}`
+      : null,
     order.area,
     order.governorate,
   ].filter(Boolean);
@@ -359,8 +386,8 @@ export default function OrderDetails() {
   return (
     <AccountLayout
       current="orders"
-      title="Your order, thoughtfully."
-      subtitle={`${order.order_number || `#${order.id}`} · Order · ${formatDate(order.created_at)}`}
+      title={t("orderDetails.title")}
+      subtitle={`${order.order_number || `#${order.id}`} · ${t("orderDetails.order")} · ${formatDate(order.created_at, i18n.language)}`}
     >
       <div className="grid gap-8 xl:grid-cols-[1fr_280px]">
         <div>
@@ -368,12 +395,12 @@ export default function OrderDetails() {
             to="/account/orders"
             className="text-[10px] text-[#f72568] underline underline-offset-2"
           >
-            ← Back to my orders
+            ← {t("orderDetails.backToOrders")}
           </Link>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-serif text-[24px] font-medium leading-tight">
-              Purchased scents
+              {t("orderDetails.purchasedScents")}
             </h2>
 
             <StatusBadge status={order.status} />
@@ -386,19 +413,25 @@ export default function OrderDetails() {
                 className="flex items-center gap-5 border-b border-[#f1eeef] py-4 md:gap-8"
               >
                 <div className="flex h-[80px] w-[70px] shrink-0 items-center justify-center rounded-xl bg-[#fff5f8]">
-                  {item.product?.image ? (
-                    <img
-                      src={item.product.image}
-                      alt={item.product_name}
-                      className="max-h-full max-w-full object-contain"
-                    />
-                  ) : (
-                    <Package
-                      size={25}
-                      strokeWidth={1.2}
-                      className="text-[#d7a5b6]"
-                    />
-                  )}
+                  {(() => {
+                    const mainImage = item.product?.images?.find(
+                      (image) => image.is_active && image.purpose === "main",
+                    );
+
+                    return mainImage?.path ? (
+                      <img
+                        src={mainImage.path}
+                        alt={mainImage.alt_text || item.product_name}
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    ) : (
+                      <Package
+                        size={25}
+                        strokeWidth={1.2}
+                        className="text-[#d7a5b6]"
+                      />
+                    );
+                  })()}
                 </div>
 
                 <div className="min-w-0">
@@ -407,8 +440,9 @@ export default function OrderDetails() {
                   </p>
 
                   <p className="mt-2 text-[11px] text-[#6d656c]">
-                    {item.product?.type || "Fragrance"} ·{" "}
-                    {item.product?.size || "—"} · Qty {item.quantity}
+                    {item.product?.type || t("orderDetails.fragrance")} ·{" "}
+                    {item.product?.size || "—"} · {t("orderDetails.qty")}{" "}
+                    {item.quantity}
                   </p>
 
                   <p className="mt-2 text-[12px] font-semibold">
@@ -416,7 +450,7 @@ export default function OrderDetails() {
                   </p>
 
                   <p className="mt-1 text-[10px] text-[#888087]">
-                    {egp(item.unit_price)} each
+                    {egp(item.unit_price)} {t("orderDetails.each")}
                   </p>
                 </div>
               </li>
@@ -425,7 +459,7 @@ export default function OrderDetails() {
 
           <section className="mt-7 border-t border-[#f1eeef] pt-5">
             <h2 className="font-serif text-[22px] font-medium leading-tight">
-              Delivery address
+              {t("orderDetails.deliveryAddress")}
             </h2>
 
             <div className="mt-4 text-[12px] leading-[1.8] text-[#4a424a]">
@@ -441,7 +475,7 @@ export default function OrderDetails() {
 
             {order.note && (
               <p className="mt-4 text-[11px] text-[#6d656c]">
-                Delivery note: {order.note}
+                {t("orderDetails.deliveryNote")}: {order.note}
               </p>
             )}
           </section>
@@ -449,7 +483,7 @@ export default function OrderDetails() {
           {payment && (
             <section className="mt-7 border-t border-[#f1eeef] pt-5">
               <h2 className="font-serif text-[22px] font-medium leading-tight">
-                Payment information
+                {t("orderDetails.paymentInformation")}
               </h2>
 
               <div className="mt-4 flex items-start gap-3">
@@ -460,16 +494,17 @@ export default function OrderDetails() {
                 <div className="text-[11px]">
                   <p className="font-semibold">
                     {payment.payment_method_label ||
-                      formatStatus(payment.payment_method)}
+                      formatStatus(payment.payment_method, t)}
                   </p>
 
                   <p className="mt-1 text-[#777078]">
-                    Payment status: {formatStatus(payment.status)}
+                    {t("orderDetails.paymentStatus")}:{" "}
+                    {formatStatus(payment.status, t)}
                   </p>
 
                   {payment.reference && (
                     <p className="mt-1 text-[#888087]">
-                      Reference: {payment.reference}
+                      {t("orderDetails.reference")}: {payment.reference}
                     </p>
                   )}
                 </div>
@@ -482,7 +517,7 @@ export default function OrderDetails() {
                   rel="noreferrer"
                   className="mt-4 inline-flex h-10 items-center justify-center rounded-full bg-[#f72568] px-6 text-[11px] font-medium text-white"
                 >
-                  Continue payment
+                  {t("orderDetails.continuePayment")}
                 </a>
               )}
             </section>
@@ -498,23 +533,23 @@ export default function OrderDetails() {
               id="total-title"
               className="font-serif text-[20px] font-medium leading-none"
             >
-              Order total
+              {t("orderDetails.orderTotal")}
             </h2>
 
             <dl className="mt-5 grid grid-cols-2 gap-y-3 text-[11px] text-[#4a424a]">
-              <dt>Subtotal</dt>
+              <dt>{t("orderDetails.subtotal")}</dt>
               <dd className="text-right font-semibold text-[#292329]">
                 {egp(order.subtotal)}
               </dd>
 
-              <dt>Delivery</dt>
+              <dt>{t("orderDetails.delivery")}</dt>
               <dd className="text-right font-semibold text-[#292329]">
                 {egp(order.shipping_cost)}
               </dd>
             </dl>
 
             <div className="mt-4 grid grid-cols-2 items-baseline border-t border-[#f0e2e7] pt-4">
-              <span className="text-[14px]">Total</span>
+              <span className="text-[14px]">{t("orderDetails.total")}</span>
 
               <span className="text-right text-[18px] font-semibold">
                 {egp(order.total)}
@@ -522,7 +557,7 @@ export default function OrderDetails() {
             </div>
 
             <p className="mt-4 text-[9px] text-[#6d656c]">
-              All prices in EGP · Totals
+              {t("orderDetails.pricesNote")}
             </p>
           </section>
 
@@ -534,13 +569,13 @@ export default function OrderDetails() {
               id="help-title"
               className="font-serif text-[20px] font-medium leading-none"
             >
-              A little help
+              {t("orderDetails.helpTitle")}
             </h2>
 
             <p className="mt-4 text-[11px] leading-[1.5] text-[#4a424a]">
               {delivered
-                ? "Easy 14-day returns. Choose the scent you'd like to return and tell us why."
-                : "You can contact us if you need help with this order."}
+                ? t("orderDetails.returnDescription")
+                : t("orderDetails.contactDescription")}
             </p>
 
             {delivered && (
@@ -549,7 +584,7 @@ export default function OrderDetails() {
                 onClick={() => setModal("return")}
                 className="mt-4 h-10 w-full rounded-full bg-[#f72568] text-[12px] font-medium text-white"
               >
-                Request a return
+                {t("orderDetails.requestReturn")}
               </button>
             )}
 
@@ -558,7 +593,7 @@ export default function OrderDetails() {
               onClick={() => setModal("contact")}
               className="mt-3 text-[10px] text-[#f72568] underline underline-offset-2"
             >
-              Contact about this order →
+              {t("orderDetails.contactAboutOrder")} →
             </button>
 
             <p
@@ -577,7 +612,9 @@ export default function OrderDetails() {
           onClose={() => setModal(null)}
           onDone={(names) => {
             setStatus(
-              `Return requested for ${names.join(" and ")}. (Demo: nothing is sent yet.)`,
+              t("orderDetails.returnSuccess", {
+                names: names.join(" و "),
+              }),
             );
             setModal(null);
           }}
@@ -589,9 +626,7 @@ export default function OrderDetails() {
           order={order}
           onClose={() => setModal(null)}
           onDone={() => {
-            setStatus(
-              "Your message is ready to send. (Demo: nothing is sent yet.)",
-            );
+            setStatus(t("orderDetails.contactSuccess"));
             setModal(null);
           }}
         />

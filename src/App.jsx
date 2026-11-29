@@ -17,10 +17,10 @@ import { AccountProvider } from "./Context/AccountContext.jsx";
 import PersonalDetails from "./Pages/Account/PersonalDetails";
 import MyOrders from "./Pages/Account/Orders";
 import OrderDetails from "./Pages/Account/OrderDetails";
-import AddressBook from "./Pages/Account/AddressBook";
+// import AddressBook from "./Pages/Account/AddressBook";
 import AddressForm from "./Pages/Account/AddressForm";
 import SavedScents from "./Pages/Account/SavedScents";
-import Preferences from "./Pages/Account/Preferences";
+// import Preferences from "./Pages/Account/Preferences";
 import Contact from "./Pages/Account/Contact";
 import NotFound from "./Pages/Account/NotFound";
 import Search from "./Pages/Search";
@@ -47,11 +47,11 @@ const router = createBrowserRouter([
       { path: "account", element: <PersonalDetails /> },
       { path: "account/orders", element: <MyOrders /> },
       { path: "account/orders/:orderId", element: <OrderDetails /> },
-      { path: "account/addresses", element: <AddressBook /> },
+      // { path: "account/addresses", element: <AddressBook /> },
       { path: "account/addresses/new", element: <AddressForm /> },
       { path: "account/addresses/:id/edit", element: <AddressForm /> },
       { path: "account/saved", element: <SavedScents /> },
-      { path: "account/preferences", element: <Preferences /> },
+      // { path: "account/preferences", element: <Preferences /> },
       { path: "brands", element: <Brands /> },
       { path: "brands/:brandName", element: <BrandProducts /> },
       { path: "our-story", element: <OurStory /> },

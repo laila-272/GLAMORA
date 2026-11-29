@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useCart } from "../Context/CartContext.jsx";
 
 import {
@@ -39,6 +40,8 @@ const load = () => {
 };
 
 export default function Checkout() {
+  const { t } = useTranslation();
+
   const {
     cartItems,
     productsLoading,
@@ -89,34 +92,39 @@ export default function Checkout() {
     <main className="mx-auto max-w-[1240px] px-4 pb-16 pt-4 text-[#292329] md:px-6">
       <CheckoutSteps current={1} />
 
-      <nav className="mt-6 text-[9px] text-[#888087]" aria-label="Breadcrumb">
+      <nav
+        className="mt-6 text-[9px] text-[#888087]"
+        aria-label={t("checkout.breadcrumb")}
+      >
         <Link to="/cart" className="hover:underline">
-          Your cart
+          {t("checkout.cart")}
         </Link>{" "}
-        / <span>Checkout</span>
+        / <span>{t("checkout.title")}</span>
       </nav>
 
       <header className="mt-3 border-b border-[#eae7e9] pb-4">
         <h1 className="font-serif text-[38px] font-medium leading-none md:text-[48px]">
-          Contact &amp; delivery
+          {t("checkout.contactDelivery")}
         </h1>
 
         <p className="mt-4 text-[13px] text-[#6d656c]">
-          A few details, so your scents can find their way to you.
+          {t("checkout.pageDescription")}
         </p>
       </header>
 
       {productsLoading ? (
-        <p className="py-16 text-center text-[13px]">Loading your bag...</p>
+        <p className="py-16 text-center text-[13px]">
+          {t("checkout.loadingBag")}
+        </p>
       ) : productsError ? (
         <p className="py-16 text-center text-[13px]">
-          Unable to load products. Please try again.
+          {t("checkout.productsError")}
         </p>
       ) : cartItems.length === 0 ? (
         <p className="py-16 text-center text-[13px]">
-          Your bag is empty.{" "}
+          {t("checkout.emptyBag")}{" "}
           <Link to="/shop" className="underline">
-            Continue shopping →
+            {t("checkout.continueShopping")} →
           </Link>
         </p>
       ) : (
@@ -138,7 +146,7 @@ export default function Checkout() {
                 disabled={!values.city || governoratesLoading}
                 className="h-10 rounded-full bg-[#f72568] px-6 text-[11px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Continue to payment
+                {t("checkout.continueToPayment")}
               </button>
 
               <CheckoutBackLink />

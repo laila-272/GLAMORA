@@ -99,8 +99,7 @@ export default function Brands() {
 
       <section className="mt-8 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
         {brands.map((brand) => {
-          const slug = getBrandSlug(brand.name);
-
+const slug = brand.id;
           const count = products.filter(
             (product) => product.brand_id === brand.id,
           ).length;

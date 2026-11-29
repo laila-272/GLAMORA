@@ -2,7 +2,7 @@ import { GoogleLogin } from "@react-oauth/google";
 import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../Context/AuthContext.jsx";
-import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   CODE_LENGTH,
   requestEmailCode,
@@ -15,7 +15,7 @@ import code from "../../assets/code.png";
 import signin from "../../assets/signin.png";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const RESEND_SECONDS = 30;
+const RESEND_SECONDS = 600;
 
 const input =
   "h-11 w-full rounded-xl border border-[#e4dfe2] bg-white px-4 text-[12px] text-[#292329] outline-none placeholder:text-[#a9a2a8] focus:border-[#f72568]";
@@ -26,12 +26,14 @@ const primary =
 const social =
   "flex h-10 items-center justify-center gap-2 rounded-xl border border-[#e4dfe2] bg-white text-[11px] font-medium disabled:opacity-60";
 
-/** Right-hand promotional panel */
 function PromoPanel({ step }) {
+  const { t } = useTranslation();
   const isVerify = step === "verify";
 
   const src = isVerify ? code : signin;
-  const alt = isVerify ? "Email verification" : "Chanel Chance Eau Tendre";
+  const alt = isVerify
+    ? t("authModal.promo.verifyAlt")
+    : t("authModal.promo.signinAlt");
 
   return (
     <aside className="hidden flex-col rounded-2xl bg-[#fff5f8] px-8 py-7 md:flex">
@@ -44,12 +46,11 @@ function PromoPanel({ step }) {
       </div>
 
       <p className="mt-4 font-script text-[24px] leading-tight">
-        Scents that belong in your life.
+        {t("authModal.promo.title")}
       </p>
 
       <p className="mt-4 text-[13px] leading-[1.55] text-[#292329]">
-        Original imported perfumes. Iconic brands, niche finds and a scent that
-        feels like you.
+        {t("authModal.promo.description")}
       </p>
     </aside>
   );
@@ -88,6 +89,7 @@ function Feedback({ error, info }) {
 
 export default function AuthModal() {
   const { closeAuth, login } = useAuth();
+  const { t } = useTranslation();
 
   const [step, setStep] = useState("signin");
   const [email, setEmail] = useState("");
@@ -138,11 +140,11 @@ export default function AuthModal() {
     const value = email.trim();
 
     if (!value) {
-      return setError("Please enter your email address.");
+      return setError(t("authModal.errors.emailRequired"));
     }
 
     if (!EMAIL_RE.test(value)) {
-      return setError("Please enter a valid email address.");
+      return setError(t("authModal.errors.emailInvalid"));
     }
 
     setBusy("send");
@@ -154,9 +156,7 @@ export default function AuthModal() {
       setCodeValue("");
       setCooldown(RESEND_SECONDS);
       setStep("verify");
-      setInfo(
-        result.message || "A verification code has been sent to your email.",
-      );
+      setInfo(result.message || t("authModal.messages.codeSent"));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -172,11 +172,13 @@ export default function AuthModal() {
     const value = codeValue.trim();
 
     if (!value) {
-      return setError("Please enter the code from your email.");
+      return setError(t("authModal.errors.codeRequired"));
     }
 
     if (!/^\d+$/.test(value) || value.length !== CODE_LENGTH) {
-      return setError(`The code is ${CODE_LENGTH} digits.`);
+      return setError(
+        t("authModal.errors.codeLength", { length: CODE_LENGTH }),
+      );
     }
 
     setBusy("verify");
@@ -202,7 +204,7 @@ export default function AuthModal() {
       const result = await resendEmailCode(email);
 
       setCooldown(RESEND_SECONDS);
-      setInfo(result.message || "A new verification code has been sent.");
+      setInfo(result.message || t("authModal.messages.newCodeSent"));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -217,7 +219,7 @@ export default function AuthModal() {
     const idToken = credentialResponse?.credential;
 
     if (!idToken) {
-      setError("Google didn't return an ID token.");
+      setError(t("authModal.errors.googleToken"));
       return;
     }
 
@@ -235,7 +237,7 @@ export default function AuthModal() {
 
   // Google sign-in failure
   const handleGoogleError = () => {
-    setError("Google sign-in failed. Please try again.");
+    setError(t("authModal.errors.googleFailed"));
     setBusy(null);
   };
 
@@ -262,14 +264,17 @@ export default function AuthModal() {
         <div className="px-1 pb-2 pt-4 md:pb-4 md:pl-2 md:pt-6">
           {step === "signin" ? (
             <form onSubmit={sendCode} noValidate>
-              <StepTitle tab="Sign in" heading="Good to see you." />
+              <StepTitle
+                tab={t("authModal.signin.tab")}
+                heading={t("authModal.signin.heading")}
+              />
 
               <p className="mt-3 text-[12px] leading-[1.5] text-[#4a424a]">
-                Sign in with your email and continue with a verification code.
+                {t("authModal.signin.description")}
               </p>
 
               <label htmlFor="auth-email" className="sr-only">
-                Email address
+                {t("authModal.signin.emailLabel")}
               </label>
 
               <input
@@ -282,7 +287,7 @@ export default function AuthModal() {
                   setEmail(e.target.value);
                   setError("");
                 }}
-                placeholder="Your email address"
+                placeholder={t("authModal.signin.emailPlaceholder")}
                 className={`${input} mt-5`}
               />
 
@@ -291,10 +296,14 @@ export default function AuthModal() {
                 disabled={busy === "send"}
                 className={`${primary} mt-3`}
               >
-                {busy === "send" ? "Sending code…" : "Send verification code"}
+                {busy === "send"
+                  ? t("authModal.signin.sending")
+                  : t("authModal.signin.sendCode")}
               </button>
 
-              <p className="my-3 text-center text-[12px]">Or</p>
+              <p className="my-3 text-center text-[12px]">
+                {t("authModal.signin.or")}
+              </p>
 
               <div className="grid grid-cols-2 gap-3">
                 {/* Google Login */}
@@ -306,7 +315,9 @@ export default function AuthModal() {
                   }`}
                 >
                   {busy === "google" ? (
-                    <span className="text-[11px]">Connecting…</span>
+                    <span className="text-[11px]">
+                      {t("authModal.signin.connecting")}
+                    </span>
                   ) : (
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
@@ -314,7 +325,7 @@ export default function AuthModal() {
                       theme="outline"
                       size="large"
                       shape="rectangular"
-                      text="signin_with"
+                      text="continue_with"
                       containerProps={{
                         className: "w-full flex justify-center",
                       }}
@@ -327,7 +338,7 @@ export default function AuthModal() {
                   type="button"
                   onClick={() => {
                     reset();
-                    setError("Apple sign-in isn't available yet.");
+                    setError(t("authModal.errors.appleUnavailable"));
                   }}
                   disabled={!!busy}
                   className={social}
@@ -343,7 +354,7 @@ export default function AuthModal() {
                       d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
                     />
                   </svg>
-                  Apple
+                  {t("authModal.signin.apple")}
                 </button>
               </div>
 
@@ -356,24 +367,27 @@ export default function AuthModal() {
                 onClick={closeAuth}
                 className="mt-2 text-[12px] underline underline-offset-4"
               >
-                Just browsing? Continue as a guest →
+                {t("authModal.signin.guest")}
               </button>
             </form>
           ) : (
             <form onSubmit={verify} noValidate>
-              <StepTitle tab="Verify" heading="Verify your email." />
+              <StepTitle
+                tab={t("authModal.verify.tab")}
+                heading={t("authModal.verify.heading")}
+              />
 
               <p className="mt-3 text-[13px] leading-[1.5] text-[#292329]">
-                We’ve sent a verification code to{" "}
-                <span className="break-all font-medium">{email}</span>. Enter it
-                below to complete your sign-in.
+                {t("authModal.verify.description")}{" "}
+                <span className="break-all font-medium">{email}</span>.{" "}
+                {t("authModal.verify.instruction")}
               </p>
 
               <label
                 htmlFor="auth-code"
                 className="mt-5 block text-[11px] font-medium"
               >
-                Verification code
+                {t("authModal.verify.codeLabel")}
               </label>
 
               <div className="relative mt-2">
@@ -388,7 +402,7 @@ export default function AuthModal() {
                     setCodeValue(e.target.value.replace(/\D/g, ""));
                     setError("");
                   }}
-                  placeholder="Enter code"
+                  placeholder={t("authModal.verify.codePlaceholder")}
                   className={`${input} pr-10`}
                 />
 
@@ -403,11 +417,13 @@ export default function AuthModal() {
                 disabled={busy === "verify"}
                 className={`${primary} mt-3`}
               >
-                {busy === "verify" ? "Verifying…" : "Verify and sign in"}
+                {busy === "verify"
+                  ? t("authModal.verify.verifying")
+                  : t("authModal.verify.submit")}
               </button>
 
               <p className="mt-3 text-[10px] text-[#6d656c]">
-                Use the one-time code from your inbox.
+                {t("authModal.verify.codeHint")}
               </p>
 
               <div className="mt-2">
@@ -415,7 +431,7 @@ export default function AuthModal() {
               </div>
 
               <p className="mt-3 text-[12px] text-[#6d656c]">
-                Didn’t receive a code?{" "}
+                {t("authModal.verify.noCode")}{" "}
                 <button
                   type="button"
                   onClick={resend}
@@ -423,10 +439,12 @@ export default function AuthModal() {
                   className="font-medium text-[#f72568] underline underline-offset-2 disabled:no-underline disabled:opacity-60"
                 >
                   {busy === "resend"
-                    ? "Sending…"
+                    ? t("authModal.verify.sending")
                     : cooldown > 0
-                      ? `Resend code (${cooldown}s)`
-                      : "Resend code"}
+                      ? t("authModal.verify.resendCountdown", {
+                          seconds: cooldown,
+                        })
+                      : t("authModal.verify.resend")}
                 </button>
               </p>
 
@@ -435,7 +453,7 @@ export default function AuthModal() {
                 onClick={changeEmail}
                 className="mt-2 text-[12px] underline underline-offset-4"
               >
-                ← Change email address
+                {t("authModal.verify.changeEmail")}
               </button>
             </form>
           )}

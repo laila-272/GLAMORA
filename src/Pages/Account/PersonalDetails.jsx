@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import AccountLayout from "./AccountLayout";
 import { useAccount } from "../../Context/AccountContext.jsx";
 
@@ -8,7 +9,9 @@ const label = "mb-2 block text-[10px] font-medium";
 const heading = "font-serif text-[20px] font-medium text-[#6d656c]";
 
 export default function PersonalDetails() {
+  const { t } = useTranslation();
   const { profile, updateProfile } = useAccount();
+
   const [form, setForm] = useState(profile);
   const [editingEmail, setEditingEmail] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -25,7 +28,6 @@ export default function PersonalDetails() {
     setTimeout(() => emailRef.current?.focus(), 0);
   };
 
-  // Native validation (required, type=email, phone pattern) runs before this.
   const onSubmit = (e) => {
     e.preventDefault();
     updateProfile({
@@ -47,15 +49,16 @@ export default function PersonalDetails() {
   return (
     <AccountLayout
       current="details"
-      title="Personal details"
-      subtitle="A few familiar details, so everything feels like you."
+      title={t("personalDetails.title")}
+      subtitle={t("personalDetails.subtitle")}
     >
       <form onSubmit={onSubmit} className="max-w-[760px]">
-        <h2 className={heading}>About you</h2>
+        <h2 className={heading}>{t("personalDetails.aboutYou")}</h2>
+
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="firstName" className={label}>
-              First name *
+              {t("personalDetails.firstName")} *
             </label>
             <input
               id="firstName"
@@ -67,9 +70,10 @@ export default function PersonalDetails() {
               className={input}
             />
           </div>
+
           <div>
             <label htmlFor="lastName" className={label}>
-              Last name *
+              {t("personalDetails.lastName")} *
             </label>
             <input
               id="lastName"
@@ -81,9 +85,10 @@ export default function PersonalDetails() {
               className={input}
             />
           </div>
+
           <div className="sm:col-span-2">
             <label htmlFor="phone" className={label}>
-              Phone number *
+              {t("personalDetails.phone")} *
             </label>
             <input
               id="phone"
@@ -94,17 +99,21 @@ export default function PersonalDetails() {
               value={form.phone}
               onChange={onChange}
               pattern="\+?[0-9\s\-]{8,16}"
-              title="Enter a valid phone number, e.g. +20 100 123 4567"
+              title={t("personalDetails.phoneValidation")}
               className={input}
             />
           </div>
         </div>
 
-        <h2 className={`${heading} mt-8`}>Email address</h2>
+        <h2 className={`${heading} mt-8`}>
+          {t("personalDetails.emailAddress")}
+        </h2>
+
         <div className="mt-4">
           <label htmlFor="email" className={label}>
-            Email address *
+            {t("personalDetails.emailAddress")} *
           </label>
+
           <div className="relative">
             <input
               id="email"
@@ -117,17 +126,20 @@ export default function PersonalDetails() {
               onChange={onChange}
               className={`${input} pr-20 ${editingEmail ? "" : "underline underline-offset-2"}`}
             />
+
             <button
               type="button"
               onClick={toggleEmail}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-medium text-[#f72568]"
             >
-              {editingEmail ? "Done" : "Edit"}
+              {editingEmail
+                ? t("personalDetails.done")
+                : t("personalDetails.edit")}
             </button>
           </div>
+
           <p className="mt-3 text-[10px] text-[#6d656c]">
-            This is the email you use to sign in. Changing it requires a
-            one-time verification code.
+            {t("personalDetails.emailNote")}
           </p>
         </div>
 
@@ -136,21 +148,23 @@ export default function PersonalDetails() {
             type="submit"
             className="h-11 rounded-full bg-[#f72568] px-7 text-[12px] font-medium text-white"
           >
-            Save details
+            {t("personalDetails.save")}
           </button>
+
           <button
             type="button"
             onClick={onCancel}
             className="text-[12px] text-[#f72568]"
           >
-            Cancel
+            {t("personalDetails.cancel")}
           </button>
         </div>
+
         <p
           role="status"
           className="mt-3 min-h-[16px] text-[11px] text-[#5b6a46]"
         >
-          {saved && "Your details have been saved."}
+          {saved && t("personalDetails.savedMessage")}
         </p>
       </form>
     </AccountLayout>

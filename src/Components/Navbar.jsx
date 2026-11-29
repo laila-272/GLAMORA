@@ -15,8 +15,8 @@ const announcements = [
 
 const links = [
   { label: "shopAll", to: "/shop" },
-  { label: "women", to: "/shop?category=women" },
-  { label: "men", to: "/shop?category=men" },
+  { label: "women", to: "/shop?type=women" },
+  { label: "men", to: "/shop?type=men" },
   { label: "brands", to: "/brands" },
   { label: "ourStory", to: "/our-story" },
   { label: "contact", to: "/contact" },
@@ -260,7 +260,8 @@ export default function Navbar() {
   return (
     <header ref={rootRef} id="top" className="sticky top-0 z-50">
       {/* Announcement bar */}
-      <div className="overflow-hidden bg-[#1D1D1B] text-white">
+      <div dir="ltr" className="overflow-hidden bg-[#1D1D1B] text-white">
+        {" "}
         <div className="announcement-track flex h-8 w-max items-center">
           {[0, 1].map((group) => (
             <ul key={group} className="flex shrink-0 items-center">
@@ -392,7 +393,12 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={toggleLanguage}
-                className="px-2 text-xs font-medium"
+                aria-label={
+                  currentLanguage.startsWith("en")
+                    ? "Switch to Arabic"
+                    : "Switch to English"
+                }
+                className="inline-flex h-7 items-center px-1.5 text-[11px] font-medium tracking-wider text-neutral-600 transition-colors hover:text-neutral-950 active:scale-95"
               >
                 {currentLanguage.startsWith("en") ? "AR" : "EN"}
               </button>

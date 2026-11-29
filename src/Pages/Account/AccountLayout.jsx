@@ -2,19 +2,21 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAccount } from "../../Context/AccountContext.jsx";
 import { useAuth } from "../../Context/AuthContext.jsx";
+import { useTranslation } from "react-i18next";
 
 const NAV = [
-  { key: "overview", label: "Overview" },
-  { key: "details", label: "Personal details", to: "/account" },
-  { key: "orders", label: "My orders", to: "/account/orders" },
-  { key: "addresses", label: "Address book", to: "/account/addresses" },
-  { key: "saved", label: "Saved scents", to: "/account/saved" },
-  { key: "prefs", label: "Preferences", to: "/account/preferences" },
+  // { key: "overview", label: "overview" },
+  { key: "details", label: "personalDetails", to: "/account" },
+  { key: "orders", label: "myOrders", to: "/account/orders" },
+  // { key: "addresses", label: "addressBook", to: "/account/addresses" },
+  { key: "saved", label: "savedScents", to: "/account/saved" },
+  // { key: "prefs", label: "preferences", to: "/account/preferences" },
 ];
 
 export default function AccountLayout({ current, title, subtitle, children }) {
   const { fullName, profile } = useAccount();
   const { signOut } = useAuth();
+  const { t } = useTranslation();
 
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
@@ -43,13 +45,16 @@ export default function AccountLayout({ current, title, subtitle, children }) {
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-14 pt-5 text-[#292329] sm:px-6 md:pb-20 md:pt-6">
       {/* Breadcrumb */}
-      <nav className="text-[10px] text-[#6d656c]" aria-label="Breadcrumb">
+      <nav
+        className="text-[10px] text-[#6d656c]"
+        aria-label={t("accountLayout.breadcrumb")}
+      >
         <Link to="/" className="hover:underline">
-          Home
+          {t("accountLayout.home")}
         </Link>{" "}
         /{" "}
         <Link to="/account" className="hover:underline">
-          My account
+          {t("accountLayout.myAccount")}
         </Link>{" "}
         / <span>{title}</span>
       </nav>
@@ -82,7 +87,7 @@ export default function AccountLayout({ current, title, subtitle, children }) {
           {/* Mobile Dropdown */}
           <div className="relative mt-4 lg:hidden">
             <label htmlFor="account-navigation" className="sr-only">
-              Account navigation
+              {t("accountLayout.accountNavigation")}
             </label>
 
             <select
@@ -93,7 +98,7 @@ export default function AccountLayout({ current, title, subtitle, children }) {
             >
               {NAV.map((item) => (
                 <option key={item.key} value={item.key} disabled={!item.to}>
-                  {item.label}
+                  {t(`accountLayout.${item.label}`)}
                 </option>
               ))}
             </select>
@@ -116,7 +121,7 @@ export default function AccountLayout({ current, title, subtitle, children }) {
 
           {/* Desktop Navigation */}
           <nav
-            aria-label="Account"
+            aria-label={t("accountLayout.accountNavigation")}
             className="mt-6 hidden lg:flex lg:flex-col lg:gap-1"
           >
             {NAV.map((n) => {
@@ -128,10 +133,10 @@ export default function AccountLayout({ current, title, subtitle, children }) {
                   <span
                     key={n.key}
                     aria-disabled="true"
-                    title="Coming soon"
+                    title={t("accountLayout.comingSoon")}
                     className={`${base} cursor-not-allowed border-transparent text-[#a9a2a8]`}
                   >
-                    {n.label}
+                    {t(`accountLayout.${n.label}`)}
                   </span>
                 );
               }
@@ -149,7 +154,7 @@ export default function AccountLayout({ current, title, subtitle, children }) {
                       : "border-transparent hover:text-[#f72568]"
                   }`}
                 >
-                  {n.label}
+                  {t(`accountLayout.${n.label}`)}
                 </Link>
               );
             })}
@@ -163,17 +168,19 @@ export default function AccountLayout({ current, title, subtitle, children }) {
               disabled={signingOut}
               className="shrink-0 text-[#f72568] underline underline-offset-2 disabled:opacity-50"
             >
-              {signingOut ? "Signing out..." : "Sign out"}
+              {signingOut
+                ? t("accountLayout.signingOut")
+                : t("accountLayout.signOut")}
             </button>
 
             <div className="flex items-center gap-2 lg:mt-3 lg:block">
-              <p className="text-[#6d656c]">Need a hand?</p>
+              <p className="text-[#6d656c]">{t("accountLayout.needHelp")}</p>
 
               <Link
-                to="/delivery-returns"
+                to="/contact"
                 className="whitespace-nowrap text-[#f72568] underline underline-offset-2 lg:mt-2 lg:inline-block"
               >
-                Visit help →
+                {t("accountLayout.visitHelp")} →
               </Link>
             </div>
           </div>

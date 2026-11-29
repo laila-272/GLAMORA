@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Check, Wallet } from "lucide-react";
 
 import { useCart, egp } from "../Context/CartContext.jsx";
@@ -18,6 +19,8 @@ const getCheckoutData = () => {
 };
 
 function DeliveryCard({ values }) {
+  const { t } = useTranslation();
+
   const fullName = [values.firstName, values.lastName]
     .filter(Boolean)
     .join(" ");
@@ -29,13 +32,15 @@ function DeliveryCard({ values }) {
   return (
     <section className="rounded-xl bg-[#fff5f8] p-4 md:p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-serif text-[20px] font-semibold">Deliver to</h2>
+        <h2 className="font-serif text-[20px] font-semibold">
+          {t("paymentReview.deliverTo")}
+        </h2>
 
         <Link
           to="/checkout"
           className="text-[10px] underline underline-offset-2"
         >
-          Edit
+          {t("paymentReview.edit")}
         </Link>
       </div>
 
@@ -45,19 +50,24 @@ function DeliveryCard({ values }) {
 
         <p>{[values.city, values.country].filter(Boolean).join(", ")}</p>
 
-        <p className="text-[#777078]">{values.phone} · Delivery address</p>
+        <p className="text-[#777078]">
+          {values.phone} · {t("paymentReview.deliveryAddress")}
+        </p>
       </div>
 
       <div className="mt-3 border-t border-[#f0e2e7] pt-3">
-        <p className="text-[10px]">Contact: {values.email}</p>
+        <p className="text-[10px]">
+          {t("paymentReview.contact")}: {values.email}
+        </p>
 
         <p className="mt-2 text-[10px] text-[#777078]">
-          Standard delivery · Customer details
+          {t("paymentReview.standardDelivery")} ·{" "}
+          {t("paymentReview.customerDetails")}
         </p>
 
         {values.note && (
           <p className="mt-2 text-[10px] text-[#777078]">
-            Delivery note: {values.note}
+            {t("paymentReview.deliveryNote")}: {values.note}
           </p>
         )}
       </div>
@@ -66,9 +76,13 @@ function DeliveryCard({ values }) {
 }
 
 function CashOnDelivery() {
+  const { t } = useTranslation();
+
   return (
     <section>
-      <h2 className="font-serif text-[19px] font-medium">Choose how to pay</h2>
+      <h2 className="font-serif text-[19px] font-medium">
+        {t("paymentReview.choosePayment")}
+      </h2>
 
       <label className="mt-3 flex min-h-[65px] cursor-pointer items-center gap-4 rounded-xl border border-[#f72568] bg-white px-4 py-3">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center text-[#f72568]">
@@ -76,10 +90,12 @@ function CashOnDelivery() {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold">Cash on delivery</p>
+          <p className="text-[11px] font-semibold">
+            {t("paymentReview.cashOnDelivery")}
+          </p>
 
           <p className="mt-1 text-[9px] text-[#777078]">
-            Pay when your order arrives
+            {t("paymentReview.payWhenArrives")}
           </p>
         </div>
 
@@ -97,6 +113,8 @@ function CashOnDelivery() {
 }
 
 function PaymentOrderSummary() {
+  const { t } = useTranslation();
+
   const {
     cartItems,
     total,
@@ -110,19 +128,22 @@ function PaymentOrderSummary() {
 
   return (
     <aside className="self-start rounded-xl bg-[#fff5f8] p-5 md:p-6">
-      <h2 className="font-serif text-[20px] font-semibold">Order summary</h2>
+      <h2 className="font-serif text-[20px] font-semibold">
+        {t("paymentReview.orderSummary")}
+      </h2>
 
       <p className="mt-2 text-[9px] text-[#888087]">
-        {cartCount} {cartCount === 1 ? "item" : "items"} · All prices in EGP
+        {t("paymentReview.itemsCount", { count: cartCount })} ·{" "}
+        {t("paymentReview.allPricesEGP")}
       </p>
 
       {productsLoading ? (
         <p className="py-8 text-center text-[11px] text-[#777078]">
-          Loading products...
+          {t("paymentReview.loadingProducts")}
         </p>
       ) : productsError ? (
         <p className="py-8 text-center text-[11px] text-[#777078]">
-          Unable to load products. Please try again.
+          {t("paymentReview.productsError")}
         </p>
       ) : (
         <ul className="mt-5 space-y-4 border-b border-[#f0e2e7] pb-4">
@@ -147,7 +168,8 @@ function PaymentOrderSummary() {
                   <p className="font-semibold">{item.product.name}</p>
 
                   <p className="mt-1 text-[#777078]">
-                    {item.product.family?.name} · {item.volume} · Qty {item.qty}
+                    {item.product.family?.name} · {item.volume} ·{" "}
+                    {t("paymentReview.quantity")} {item.qty}
                   </p>
 
                   <p className="mt-1 font-semibold">{egp(item.lineTotal)}</p>
@@ -160,34 +182,40 @@ function PaymentOrderSummary() {
 
       <dl className="mt-4 space-y-2.5 text-[10px]">
         <div className="flex justify-between">
-          <dt>Subtotal</dt>
+          <dt>{t("paymentReview.subtotal")}</dt>
           <dd className="font-semibold">{egp(subtotal)}</dd>
         </div>
 
         {discount > 0 && (
           <div className="flex justify-between">
-            <dt>Promo</dt>
+            <dt>{t("paymentReview.promo")}</dt>
             <dd className="font-semibold">−{egp(discount)}</dd>
           </div>
         )}
 
         <div className="flex justify-between">
-          <dt>Delivery</dt>
+          <dt>{t("paymentReview.delivery")}</dt>
           <dd className="font-semibold">{egp(deliveryFee)}</dd>
         </div>
       </dl>
 
       <div className="mt-4 flex items-center justify-between border-t border-[#f0e2e7] pt-3">
-        <span className="text-[14px] font-semibold">Total</span>
+        <span className="text-[14px] font-semibold">
+          {t("paymentReview.total")}
+        </span>
         <span className="text-[15px] font-semibold">{egp(total)}</span>
       </div>
 
-      <p className="mt-4 text-[9px] text-[#888087]">Easy 14-day returns.</p>
+      <p className="mt-4 text-[9px] text-[#888087]">
+        {t("paymentReview.easyReturns")}
+      </p>
     </aside>
   );
 }
 
 export default function PaymentReview() {
+  const { t } = useTranslation();
+
   const {
     cartItems,
     total,
@@ -210,14 +238,13 @@ export default function PaymentReview() {
   const placeOrder = async () => {
     if (submittingRef.current) return;
 
-    // Require authentication before creating an order.
     if (!isAuthenticated) {
       openAuth();
       return;
     }
 
     if (!cartItems.length) {
-      setError("Your cart is empty.");
+      setError(t("paymentReview.emptyCart"));
       return;
     }
 
@@ -232,7 +259,7 @@ export default function PaymentReview() {
     ];
 
     if (requiredFields.some((value) => !String(value || "").trim())) {
-      setError("Please complete your delivery information first.");
+      setError(t("paymentReview.completeDeliveryInfo"));
       return;
     }
 
@@ -241,7 +268,6 @@ export default function PaymentReview() {
     setError("");
 
     try {
-      // Create order using the selected governorate name.
       const createdOrder = await createOrder(
         {
           ...values,
@@ -250,7 +276,6 @@ export default function PaymentReview() {
         cartItems,
       );
 
-      // Clear cart only after successful order creation.
       const cleared = await clearCart();
 
       if (!cleared) {
@@ -259,7 +284,6 @@ export default function PaymentReview() {
         );
       }
 
-      // Show confirmation.
       setOrder(createdOrder);
     } catch (err) {
       console.error("Failed to create order:", err);
@@ -269,8 +293,7 @@ export default function PaymentReview() {
       const message =
         err.response?.data?.message ||
         err.response?.data?.error ||
-        err.message ||
-        "Unable to place your order. Please try again.";
+        t("paymentReview.orderError");
 
       setError(message);
     } finally {
@@ -282,7 +305,7 @@ export default function PaymentReview() {
   if (productsLoading) {
     return (
       <main className="mx-auto max-w-[1240px] px-4 py-20 text-center">
-        <p className="text-[13px]">Loading your order...</p>
+        <p className="text-[13px]">{t("paymentReview.loadingOrder")}</p>
       </main>
     );
   }
@@ -290,15 +313,13 @@ export default function PaymentReview() {
   if (productsError) {
     return (
       <main className="mx-auto max-w-[1240px] px-4 py-20 text-center">
-        <p className="text-[13px]">
-          Unable to load products. Please try again.
-        </p>
+        <p className="text-[13px]">{t("paymentReview.productsError")}</p>
 
         <Link
           to="/cart"
           className="mt-4 inline-block text-[12px] text-[#f72568] underline"
         >
-          Return to cart
+          {t("paymentReview.returnToCart")}
         </Link>
       </main>
     );
@@ -307,13 +328,13 @@ export default function PaymentReview() {
   if (cartItems.length === 0 && !order) {
     return (
       <main className="mx-auto max-w-[1240px] px-4 py-20 text-center">
-        <h1 className="font-serif text-2xl">Your bag is empty.</h1>
+        <h1 className="font-serif text-2xl">{t("paymentReview.emptyBag")}</h1>
 
         <Link
           to="/shop"
           className="mt-4 inline-block text-[12px] text-[#f72568] underline"
         >
-          Explore fragrances
+          {t("paymentReview.exploreFragrances")}
         </Link>
       </main>
     );
@@ -325,20 +346,22 @@ export default function PaymentReview() {
 
       <nav className="mt-6 text-[9px] text-[#888087]">
         <Link to="/cart" className="hover:underline">
-          Your cart
+          {t("paymentReview.yourCart")}
         </Link>{" "}
-        / Checkout
+        / {t("paymentReview.checkout")}
       </nav>
 
       <header className="mt-3 border-b border-[#eae7e9] pb-3">
         <h1 className="font-serif text-[30px] font-medium leading-tight md:text-[38px]">
-          {order ? "Order confirmation" : "Payment & review"}
+          {order
+            ? t("paymentReview.orderConfirmation")
+            : t("paymentReview.paymentReview")}
         </h1>
 
         <p className="mt-2 text-[11px] text-[#6d656c]">
           {order
-            ? "Your order has been submitted successfully."
-            : "One last look. Make sure everything feels right."}
+            ? t("paymentReview.orderSubmitted")
+            : t("paymentReview.lastLook")}
         </p>
       </header>
 
@@ -348,15 +371,17 @@ export default function PaymentReview() {
             <Check size={28} className="text-[#f72568]" />
           </div>
 
-          <h2 className="mt-5 font-serif text-[24px]">Thank you!</h2>
+          <h2 className="mt-5 font-serif text-[24px]">
+            {t("paymentReview.thankYou")}
+          </h2>
 
           <p className="mt-2 text-[11px] text-[#777078]">
-            Your order has been received.
+            {t("paymentReview.orderReceived")}
           </p>
 
           {order.order_number && (
             <p className="mt-3 text-[13px] font-semibold">
-              Order number: {order.order_number}
+              {t("paymentReview.orderNumber")}: {order.order_number}
             </p>
           )}
 
@@ -364,7 +389,7 @@ export default function PaymentReview() {
             to="/account/orders"
             className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-[#f72568] px-7 text-[11px] text-white"
           >
-            View my orders
+            {t("paymentReview.viewOrders")}
           </Link>
         </div>
       ) : (
@@ -377,8 +402,8 @@ export default function PaymentReview() {
               className="h-[38px] rounded-xl bg-[#f72568] px-5 text-[10px] font-medium text-white transition-colors hover:bg-[#df1758] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting
-                ? "Placing your order..."
-                : `Place order — Pay ${egp(total)} on delivery`}
+                ? t("paymentReview.placingOrder")
+                : t("paymentReview.placeOrder", { total: egp(total) })}
             </button>
 
             {error && (
@@ -398,11 +423,11 @@ export default function PaymentReview() {
               to="/checkout"
               className="inline-flex items-center gap-1 text-[10px] text-[#777078] hover:text-[#f72568]"
             >
-              ← Back to delivery
+              ← {t("paymentReview.backToDelivery")}
             </Link>
 
             <p className="text-[9px] text-[#888087]">
-              By placing your order, you agree to our terms and returns policy.
+              {t("paymentReview.termsAgreement")}
             </p>
           </div>
 

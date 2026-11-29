@@ -4,12 +4,7 @@ import ProductListing from "./ProductListing";
 import { getBrands } from "../Services/brandService.js";
 import { getProducts } from "../Services/productService.js";
 
-const getBrandSlug = (name) =>
-  name
-    .toLowerCase()
-    .replace(/&/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+
 
 export default function BrandProducts() {
   const { brandName } = useParams();
@@ -32,9 +27,9 @@ export default function BrandProducts() {
           getProducts(),
         ]);
 
-        const selectedBrand = brandsData.find(
-          (item) => getBrandSlug(item.name) === brandName,
-        );
+       const selectedBrand = brandsData.find(
+         (item) => String(item.id) === String(brandName),
+       );
 
         if (!cancelled) {
           setBrand(selectedBrand || null);

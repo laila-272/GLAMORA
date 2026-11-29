@@ -48,7 +48,7 @@ export default function Newsletter() {
 
             <button
               type="submit"
-              className="h-11 w-full shrink-0 rounded-lg bg-[#F12D6F] px-7 text-xs font-medium text-white transition-colors hover:bg-[#AD452B] focus:outline-none focus:ring-2 focus:ring-[#C95738] sm:w-auto sm:rounded-full sm:text-sm"
+              className="h-11 w-full shrink-0 rounded-lg bg-[#F12D6F] px-7 text-xs font-medium text-white transition-colors  focus:outline-none focus:ring-2 focus:ring-[#C95738] sm:w-auto sm:rounded-full sm:text-sm"
             >
               {t("newsletterButton")}
             </button>
