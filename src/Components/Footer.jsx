@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Mail, Phone, MessageCircle, Globe } from "lucide-react";
+import { Mail, Phone, MessageCircle, Globe, ChevronDown } from "lucide-react";
 import { FaFacebookF, FaInstagram } from "react-icons/fa";
 import { useSettings } from "../Context/SettingsContext.jsx";
 import logo from "../assets/logo.png";
@@ -11,7 +11,6 @@ const columns = [
     links: [
       { label: "footerWomen", href: "#women" },
       { label: "footerMen", href: "#men" },
-      { label: "footerKids", href: "#kids" },
       { label: "footerNewArrivals", href: "#new" },
     ],
   },
@@ -20,14 +19,12 @@ const columns = [
     links: [
       { label: "footerYourBag", href: "/cart" },
       { label: "footerDeliveryReturns", href: "/delivery-returns" },
-      { label: "footerSizeGuide", href: "#size-guide" },
     ],
   },
   {
     title: "footerBrand",
     links: [
       { label: "footerOurStory", href: "/our-story" },
-      { label: "footerMaterials", href: "#materials" },
       { label: "footerContact", href: "/contact" },
     ],
   },
@@ -78,7 +75,7 @@ export default function Footer() {
   ].filter(Boolean);
 
   const footerNavLinkClass =
-    "group inline-flex items-center gap-1 text-xs text-[#BDB9B5] transition-all duration-200 hover:translate-x-1 hover:text-white hover:underline hover:underline-offset-4 focus-visible:text-white focus-visible:outline-none sm:text-sm";
+    "group inline-flex items-center gap-1 text-xs text-[#BDB9B5] transition-all duration-200 ltr:hover:translate-x-1 rtl:hover:-translate-x-1 hover:text-white hover:underline hover:underline-offset-4 focus-visible:text-white focus-visible:outline-none sm:text-sm";
 
   const logoUrl = settings?.logo
     ? settings.logo.startsWith("http")
@@ -87,91 +84,92 @@ export default function Footer() {
     : logo;
 
   return (
-    <footer className="bg-[#21131C] px-5 py-10 text-[#F7F4EF] sm:px-8 sm:py-12 lg:px-[7.7%] lg:pt-14">
-      {/* Footer Content */}
-      <div className="mt-0 grid grid-cols-1 gap-y-7 sm:grid-cols-4 sm:gap-6 lg:grid-cols-[1.7fr_0.8fr_0.8fr_0.7fr] lg:gap-8">
-        {/* Brand */}
-        <div className="col-span-1">
-          <a
-            href="/"
-            aria-label={t("footerHome")}
-            className="mt-2 inline-flex items-center justify-start transition-opacity duration-300 hover:opacity-80"
-          >
-            <img
-              src={logoUrl}
-              alt={t("footerLogoAlt")}
-              className="h-auto w-[145px] max-w-full object-contain sm:w-[165px]"
-            />
-          </a>
-
-          <h3 className="mt-4 text-lg sm:mt-5 sm:text-xl lg:text-2xl">
-            {t("footerTagline")}
-          </h3>
-
-          <p className="mt-3 max-w-sm text-xs leading-6 text-[#BDB9B5] sm:text-sm">
-            {t("footerDescription")}
-          </p>
-
-          {/* Contact & Social Icons */}
-          {actionLinks.length > 0 && (
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              {actionLinks.map(({ label, href, external, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  {...(external
-                    ? { target: "_blank", rel: "noopener noreferrer" }
-                    : {})}
-                  aria-label={label}
-                  title={label}
-                  className="group flex h-10 w-10 items-center justify-center rounded-full border border-[#55514D] text-[#BDB9B5] transition-all duration-200 hover:border-[#F7F4EF]/60 hover:bg-white/10 hover:text-white focus-visible:border-white focus-visible:text-white focus-visible:outline-none"
-                >
-                  <Icon
-                    size={17}
-                    className="transition-transform duration-200 group-hover:scale-105"
-                  />
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Footer Links */}
-        {columns.map((column) => {
-          const isOpen = openColumn === column.title;
-
-          return (
-            <div
-              key={column.title}
-              className="border-b border-[#55514D] pb-4 sm:border-0 sm:pb-0"
+    <footer className="bg-[#21131C] px-5 py-10 text-[#F7F4EF] sm:px-8 sm:py-12 lg:px-16 lg:pt-14">
+      <div className="mx-auto max-w-7xl">
+        {/* Footer Content */}
+        <div className="grid grid-cols-1 gap-y-2 md:grid-cols-[1.6fr_0.8fr_0.8fr_0.8fr] md:gap-8 lg:grid-cols-[1.7fr_0.8fr_0.8fr_0.7fr]">
+          {/* Brand */}
+          <div className="pb-6 md:pb-0">
+            <a
+              href="/"
+              aria-label={t("footerHome")}
+              className="inline-flex items-center justify-start transition-opacity duration-300 hover:opacity-80"
             >
-              <button
-                type="button"
-                onClick={() => setOpenColumn(isOpen ? null : column.title)}
-                aria-expanded={isOpen}
-                className="flex w-full items-center justify-between text-left sm:cursor-default"
-              >
-                <h4 className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#F7F4EF] sm:text-[11px]">
-                  {t(column.title)}
-                </h4>
+              <img
+                src={logoUrl}
+                alt={t("footerLogoAlt")}
+                className="h-auto w-[135px] max-w-full object-contain sm:w-[155px] lg:w-[165px]"
+              />
+            </a>
 
-                <span
-                  aria-hidden="true"
-                  className="text-lg leading-none sm:hidden"
+            <h3 className="mt-4 text-lg font-medium leading-snug sm:mt-5 sm:text-xl lg:text-2xl">
+              {t("footerTagline")}
+            </h3>
+
+            <p className="mt-3 max-w-md text-xs leading-6 text-[#BDB9B5] sm:text-sm">
+              {t("footerDescription")}
+            </p>
+
+            {/* Contact & Social Icons */}
+            {actionLinks.length > 0 && (
+              <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                {actionLinks.map(({ label, href, external, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    {...(external
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                    aria-label={label}
+                    title={label}
+                    className="group flex h-9 w-9 items-center justify-center rounded-full border border-[#55514D] text-[#BDB9B5] transition-all duration-200 hover:border-[#F7F4EF]/60 hover:bg-white/10 hover:text-white focus-visible:border-white focus-visible:text-white focus-visible:outline-none sm:h-10 sm:w-10"
+                  >
+                    <Icon
+                      size={16}
+                      className="transition-transform duration-200 group-hover:scale-105"
+                    />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Footer Links */}
+          {columns.map((column) => {
+            const isOpen = openColumn === column.title;
+
+            return (
+              <div
+                key={column.title}
+                className="border-b border-white/15 py-3.5 md:border-0 md:py-0"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenColumn(isOpen ? null : column.title)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-center justify-between text-start md:pointer-events-none md:cursor-default"
                 >
-                  {isOpen ? "−" : "+"}
-                </span>
-              </button>
+                  <h4 className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#F7F4EF]/90">
+                    {t(column.title)}
+                  </h4>
 
-              <ul
-                className={`grid transition-all duration-300 sm:grid-rows-[1fr] sm:opacity-100 ${
-                  isOpen
-                    ? "mt-4 grid-rows-[1fr] opacity-100"
-                    : "mt-0 grid-rows-[0fr] opacity-0 sm:mt-5"
-                }`}
-              >
-                <li className="overflow-hidden">
-                  <ul className="space-y-3">
+                  <ChevronDown
+                    size={16}
+                    aria-hidden="true"
+                    className={`text-[#BDB9B5] transition-transform duration-300 md:hidden ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                <div
+                  className={`grid transition-all duration-300 ease-in-out md:mt-5 md:grid-rows-[1fr] md:opacity-100 ${
+                    isOpen
+                      ? "mt-3 grid-rows-[1fr] opacity-100"
+                      : "mt-0 grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <ul className="space-y-2.5 overflow-hidden sm:space-y-3">
                     {column.links.map((link) => (
                       <li key={link.label}>
                         <a href={link.href} className={footerNavLinkClass}>
@@ -180,19 +178,19 @@ export default function Footer() {
                       </li>
                     ))}
                   </ul>
-                </li>
-              </ul>
-            </div>
-          );
-        })}
-      </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
 
-      {/* Bottom Bar */}
-      <div className="mt-10 border-t border-[#55514D] pt-5 sm:mt-14 lg:mt-[65px]">
-        <p className="text-[10px] text-[#A9A5A1] sm:text-[11px]">
-          © {new Date().getFullYear()} {settings?.name || "GLAMORA"}.{" "}
-          {t("footerCopyright")}{" "}
-        </p>
+        {/* Bottom Bar */}
+        <div className="mt-7 text-start md:mt-16 md:border-t md:border-white/15 md:pt-5">
+          <p className="text-[11px] text-[#A9A5A1]">
+            © {new Date().getFullYear()} {settings?.name || "GLAMORA"}.{" "}
+            {t("footerCopyright")}
+          </p>
+        </div>
       </div>
     </footer>
   );

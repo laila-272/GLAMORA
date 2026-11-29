@@ -67,8 +67,8 @@
   "giftIdeas": "Gift ideas",
   "footerHome": "Home",
   "footerLogoAlt": "Nesel Logo",
-  "footerTagline": "Woven for everyone.",
-  "footerDescription": "Everyday clothes, thoughtfully made for every body.",
+  "footerTagline": "A scent for everyone.",
+  "footerDescription": "Original imported perfumes. Iconic brands.",
   "footerShop": "SHOP",
   "footerWomen": "Women",
   "footerMen": "Men",
@@ -83,8 +83,8 @@
   "footerMaterials": "Materials",
   "footerContact": "Contact",
   "footerCopyright": "Made with care in Egypt.",
-  "newsletterTitle": "Good clothes, good company.",
-  "newsletterDescription": "New pieces, fabric stories and practical care notes. Sent occasionally.",
+  "newsletterTitle": "Good scents, good company.",
+  "newsletterDescription": "Brand discoveries, new arrivals and fragrance inspiration. Sent occasionally.",
   "newsletterEmailLabel": "Email address",
   "newsletterPlaceholder": "Your email address",
   "newsletterButton": "Join us",
@@ -162,5 +162,9 @@
   "newest": "Newest",
   "noFragrancesMatch": "No fragrances match these filters.",
   "removeFromWishlist": "Remove from wishlist",
-  "addToWishlist": "Add to wishlist"
+  "addToWishlist": "Add to wishlist",
+  "policies": "Policies",
+  "loadingPolicies": "Loading policies...",
+  "policyLoadError": "Unable to load policies. Please try again later.",
+  "noPolicies": "No policies available."
 }

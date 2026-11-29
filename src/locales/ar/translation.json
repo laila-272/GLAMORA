@@ -67,8 +67,8 @@
   "giftIdeas": "أفكار للهدايا",
   "footerHome": "الرئيسية",
   "footerLogoAlt": "شعار نيسل",
-  "footerTagline": "تصميم يناسب الجميع.",
-  "footerDescription": "ملابس يومية مصممة بعناية لتناسب جميع الأجسام.",
+  "footerTagline": "عطر يناسب كل الأذواق",
+  "footerDescription": "عطور أصلية مستوردة، من أشهر العلامات التجارية العالمية.",
   "footerShop": "تسوقي",
   "footerWomen": "النساء",
   "footerMen": "الرجال",
@@ -83,8 +83,8 @@
   "footerMaterials": "الخامات",
   "footerContact": "تواصل معنا",
   "footerCopyright": "صُنع بعناية في مصر.",
-  "newsletterTitle": "ملابس جميلة، ورفقة أجمل.",
-  "newsletterDescription": "اكتشفي أحدث القطع، وحكايات الأقمشة، ونصائح العناية العملية. تصلكِ رسائلنا من وقت لآخر.",
+  "newsletterTitle": "عطور تليق بكِ، ولحظات لا تُنسى.",
+  "newsletterDescription": "اكتشفي عطورًا جديدة، وإصدارات مميزة، وأفكارًا تلهم اختياراتكِ العطرية. نراسلكِ من وقت لآخر.",
   "newsletterEmailLabel": "البريد الإلكتروني",
   "newsletterPlaceholder": "أدخلي بريدك الإلكتروني",
   "newsletterButton": "انضمي إلينا",
@@ -162,5 +162,9 @@
   "newest": "الأحدث",
   "noFragrancesMatch": "لا توجد عطور تطابق خيارات التصفية.",
   "removeFromWishlist": "إزالة من المفضلة",
-  "addToWishlist": "إضافة إلى المفضلة"
+  "addToWishlist": "إضافة إلى المفضلة",
+  "policies": "السياسات",
+  "loadingPolicies": "جاري تحميل السياسات...",
+  "policyLoadError": "تعذر تحميل السياسات. حاول مرة أخرى لاحقًا.",
+  "noPolicies": "لا توجد سياسات متاحة حاليًا."
 }
