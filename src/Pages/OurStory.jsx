@@ -10,7 +10,7 @@ import perfume3 from "../assets/3.png";
 import notes1 from "../assets/notes1.png";
 import notes2 from "../assets/notes2.png";
 import notes3 from "../assets/notes3.png";
-
+import { useSettings } from "../Context/SettingsContext.jsx";
 const highlights = [
   { icon: Tag, label: "storySizeLabel", value: "storySizeValue" },
   { icon: Leaf, label: "storyFamiliesLabel", value: "storyFamiliesValue" },
@@ -95,7 +95,13 @@ function Reveal({ children, delay = 0, variant = "up", className = "" }) {
 // Navbar and Footer come from <Layout />, so they are not rendered here.
 export default function OurStory() {
   const { t } = useTranslation();
-
+  const { settings } = useSettings();
+  // console.log("Our Story Settings:", settings);
+  console.log(
+    "Story Sections Details:",
+    JSON.stringify(settings?.story_sections, null, 2),
+  );
+ const storySections = settings?.story_sections || [];
   return (
     <main className="overflow-x-hidden text-[#2a1a1c]">
       {/* Iconic brands */}
@@ -103,12 +109,16 @@ export default function OurStory() {
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-6 py-12 md:px-[7%] lg:grid-cols-[48fr_42fr] lg:gap-[8%] lg:py-[5.5%]">
           <div className="order-2 lg:order-1">
             <h1 className="animate-fade-up font-script text-[clamp(40px,4.6vw,84px)] leading-[1.05]">
-              {t("storyHeroTitleLine1")}
-              <br />
-              {t("storyHeroTitleLine2")}
+              {storySections[0]?.title || (
+                <>
+                  {t("storyHeroTitleLine1")}
+                  <br />
+                  {t("storyHeroTitleLine2")}
+                </>
+              )}
             </h1>
             <p className="animate-fade-up delay-100 mt-6 max-w-[27em] text-[13px] leading-[1.6] md:text-[14px]">
-              {t("storyHeroDescription")}
+              {storySections[0]?.content || t("storyHeroDescription")}
             </p>
           </div>
 
@@ -136,12 +146,17 @@ export default function OurStory() {
           <div>
             <Reveal>
               <h2 className="font-script text-[clamp(36px,3.9vw,72px)] leading-[1.25]">
-                {t("storyFragranceTitleLine1")}
-                <br className="hidden md:block" />
-                {t("storyFragranceTitleLine2")}
+                {storySections[1]?.title || (
+                  <>
+                    {t("storyFragranceTitleLine1")}
+                    <br className="hidden md:block" />
+                    {t("storyFragranceTitleLine2")}
+                  </>
+                )}
               </h2>
               <p className="mt-5 max-w-[34em] text-[13px] leading-[1.6] text-[#3a2a2d] md:text-[14px]">
-                {t("storyFragranceDescription")}
+                {storySections[1]?.content ||
+                  t("storyFragranceDescription")}{" "}
               </p>
             </Reveal>
 

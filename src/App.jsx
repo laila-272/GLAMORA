@@ -1,7 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Layout from "./Components/Layout.jsx";
 import { AuthProvider } from "./Context/AuthContext";
-
+import { SettingsProvider } from "./Context/SettingsContext.jsx";
 import "./App.css";
 import Home from "./Pages/Home";
 import Brands from "./Pages/Brands";
@@ -56,16 +56,20 @@ const router = createBrowserRouter([
   },
 ]);
 
+
 function App() {
   return (
-    <AuthProvider>
-      <AccountProvider>
-        <CartProvider>
-          <RouterProvider router={router} />
-        </CartProvider>
-      </AccountProvider>
-    </AuthProvider>
+    <SettingsProvider>
+      <AuthProvider>
+        <AccountProvider>
+          <CartProvider>
+            <RouterProvider router={router} />
+          </CartProvider>
+        </AccountProvider>
+      </AuthProvider>
+    </SettingsProvider>
   );
 }
+
 
 export default App;

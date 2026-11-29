@@ -5,7 +5,7 @@ import { useAuth } from "../Context/AuthContext";
 import { useTranslation } from "react-i18next";
 import Logo from "../assets/logo.png";
 import { useCart } from "../Context/CartContext.jsx";
-
+import { useSettings } from "../Context/SettingsContext.jsx";
 const announcements = [
   { key: "freeDelivery", align: "text-left" },
   { key: "easyReturns", align: "text-center" },
@@ -197,7 +197,13 @@ export default function Navbar() {
   const { pathname } = useLocation();
   const { cartCount } = useCart();
   const { isAuthenticated, openAuth } = useAuth();
+  const { settings } = useSettings();
 
+  const storeLogo = settings?.logo
+    ? `https://gallant-lightyellow-raccoon-71.hostingersite.com/storage/${settings.logo}`
+    : Logo;
+  const storeName = settings?.name || "GLAMORA";
+  console.log("Logo from API:", settings?.logo);
   const closeAll = useCallback(() => {
     setMega({ open: false, pinned: false });
     setMobileOpen(false);
@@ -210,6 +216,8 @@ export default function Navbar() {
     i18n.changeLanguage(newLanguage);
 
     localStorage.setItem("glamora-language", newLanguage);
+      window.dispatchEvent(new Event("languageChanged"));
+
   };
   useEffect(() => {
     const onPointerDown = (e) => {
@@ -336,10 +344,10 @@ export default function Navbar() {
             </div>
 
             {/* Center: Logo */}
-            <Link to="/" aria-label="Home" className="justify-self-center">
+            <Link to="/" aria-label={storeName} className="justify-self-center">
               <img
-                src={Logo}
-                alt="Logo"
+                src={storeLogo}
+                alt={storeName}
                 className="h-8 w-auto object-contain"
               />
             </Link>

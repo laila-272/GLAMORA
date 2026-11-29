@@ -15,6 +15,7 @@ import note1 from "../assets/notes1.png";
 import note2 from "../assets/notes2.png";
 import note3 from "../assets/notes3.png";
 import { useTranslation } from "react-i18next";
+import { useSettings } from "../Context/SettingsContext.jsx";
 const collections = [
   {
     img: womenImg,
@@ -49,8 +50,6 @@ const categories = [
   { label: "newIn", img: newImg, href: "/shop?filter=new" },
   { label: "giftIdeas", img: giftImg, href: "/shop?filter=gifts" },
 ];
-
-
 
 const marquee = [
   "marqueeFreeDelivery",
@@ -111,7 +110,7 @@ function Reveal({ children, delay = 0, className = "" }) {
 
 export default function Home() {
   const { t, i18n } = useTranslation();
-  
+  const { settings } = useSettings();
 
   return (
     <main className="overflow-x-hidden text-[#2a1a1c]">
@@ -135,7 +134,13 @@ export default function Home() {
   after:bg-[linear-gradient(90deg,rgba(255,255,255,0.9)_0%,rgba(255,255,255,0.55)_40%,rgba(0,0,0,0.4)_100%)]
   md:bg-center md:after:content-none
 `}
-          style={{ backgroundImage: `url(${hero})` }}
+          style={{
+            backgroundImage: `url(${
+              settings?.cover_image
+                ? `https://gallant-lightyellow-raccoon-71.hostingersite.com/storage/${settings.cover_image}`
+                : hero
+            })`,
+          }}
         />
 
         <div
@@ -169,7 +174,7 @@ export default function Home() {
                 lg:text-[clamp(13px,1.05vw,18px)]
               "
             >
-              {t("heroDescription")}
+              <p>{settings?.tagline || t("heroDescription")}</p>{" "}
             </p>
 
             <div
@@ -271,7 +276,7 @@ export default function Home() {
             </h2>
 
             <p className="mt-5 max-w-[28em] text-[13px] leading-relaxed sm:text-[14px]">
-              {t("notesDescription")}
+              {settings?.description || t("notesDescription")}
             </p>
 
             <a
@@ -386,7 +391,7 @@ export default function Home() {
           lg:text-[clamp(13px,1.05vw,18px)] lg:leading-snug
         "
             >
-              {t("bannerDescription")}
+              {settings?.about_us || t("bannerDescription")}{" "}
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
