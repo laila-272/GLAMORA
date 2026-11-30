@@ -2,9 +2,9 @@ import { Link } from "react-router-dom";
 // import "../Styles/Home.css";
 
 const PLACES = [
-  { label: "Women", to: "/shop?category=women" },
-  { label: "Men", to: "/shop?category=men" },
-  { label: "Unisex", to: "/shop?category=unisex" },
+  { label: "Women", to: "/shop?type=women" },
+  { label: "Men", to: "/shop?type=men" },
+  { label: "Unisex", to: "/shop?type=unisex" },
   { label: "Visit help →", to: "/delivery-returns" },
 ];
 

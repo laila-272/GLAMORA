@@ -1,13 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import ProductCard from "./ProductCard";
 import api from "../Services/api.js";
 import { useTranslation } from "react-i18next";
-const productFilters = ["All", "Women", "Men", "Unisex"];
+
+const FILTER_OPTIONS = [
+  { key: "all", labelKey: "all", fallbackEn: "All", fallbackAr: "الكل" },
+  { key: "women", labelKey: "women", fallbackEn: "Women", fallbackAr: "حريمي" },
+  { key: "men", labelKey: "men", fallbackEn: "Men", fallbackAr: "رجالي" },
+  {
+    key: "unisex",
+    labelKey: "unisex",
+    fallbackEn: "Unisex",
+    fallbackAr: "للجنسين",
+  },
+];
 
 const getMainImage = (images = []) => {
-  if (!Array.isArray(images)) return null;
+  if (!Array.isArray(images) || images.length === 0) return null;
 
   return (
     images.find((image) => image.is_active && image.purpose === "main") ||
@@ -23,6 +34,35 @@ const formatPrice = (price) => {
   if (!Number.isFinite(value)) return "";
 
   return `EGP ${value.toLocaleString("en-US")}`;
+};
+
+const normalizeType = (rawType) => {
+  const value = String(rawType ?? "")
+    .trim()
+    .toLowerCase();
+
+  if (!value) return "";
+  if (value === "all" || value === "الكل") return "all";
+  if (value.includes("unisex") || value.includes("للجنسين")) return "unisex";
+  if (
+    [
+      "women",
+      "woman",
+      "womens",
+      "female",
+      "f",
+      "حريمي",
+      "نسائي",
+      "نساء",
+    ].includes(value)
+  ) {
+    return "women";
+  }
+  if (["men", "man", "mens", "male", "m", "رجالي", "رجال"].includes(value)) {
+    return "men";
+  }
+
+  return value;
 };
 
 const mapProduct = (product) => {
@@ -42,18 +82,22 @@ const mapProduct = (product) => {
     sizes: product.size || product.sizes || "",
     price: formatPrice(product.sale_price ?? product.original_price),
     badge: hasDiscount ? "Sale" : null,
-    image: image?.path || "",
+    image: image?.path || image?.url || "",
     alt: image?.alt_text || product.name,
-    type: product.type || "",
+    type: normalizeType(product.type),
   };
 };
 
 export default function Categories() {
-  const { t } = useTranslation();
-  const [active, setActive] = useState("All");
+  const { t, i18n } = useTranslation();
+  const [activeKey, setActiveKey] = useState("all");
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+
+  const isArabic = (i18n.resolvedLanguage || i18n.language || "")
+    .toLowerCase()
+    .startsWith("ar");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -74,8 +118,10 @@ export default function Categories() {
             : [];
 
         const mappedProducts = productList
-          .map(mapProduct)
-          .filter((product) => product.id && product.image);
+          .filter(
+            (product) => product && product.id && product.is_active !== false,
+          )
+          .map(mapProduct);
 
         if (!controller.signal.aborted) {
           setProducts(mappedProducts);
@@ -99,13 +145,18 @@ export default function Categories() {
     };
   }, []);
 
-  const filteredProducts =
-    active === "All"
-      ? products
-      : products.filter(
-          (product) =>
-            String(product.type).toLowerCase() === active.toLowerCase(),
-        );
+  const getFilterLabel = (option) => {
+    const translated = t(option.labelKey);
+    if (translated && translated !== option.labelKey) {
+      return translated;
+    }
+    return isArabic ? option.fallbackAr : option.fallbackEn;
+  };
+
+  const filteredProducts = useMemo(() => {
+    if (activeKey === "all") return products;
+    return products.filter((product) => product.type === activeKey);
+  }, [products, activeKey]);
 
   // Show only four products in the home section.
   const visible = filteredProducts.slice(0, 4);
@@ -139,34 +190,34 @@ export default function Categories() {
           aria-label={t("filterProducts")}
           className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-3"
         >
-          {productFilters.map((filter) => (
+          {FILTER_OPTIONS.map((option) => (
             <button
-              key={filter}
+              key={option.key}
               type="button"
-              aria-pressed={active === filter}
-              onClick={() => setActive(filter)}
+              aria-pressed={activeKey === option.key}
+              onClick={() => setActiveKey(option.key)}
               className={`shrink-0 rounded-full border px-3.5 py-1 text-[11px] transition-colors ${
-                active === filter
+                activeKey === option.key
                   ? "border-black bg-black text-white"
                   : "text-ink/60 hover:text-ink"
               }`}
             >
-              {t(filter.toLowerCase())}{" "}
+              {getFilterLabel(option)}
             </button>
           ))}
         </div>
 
         {loading ? (
           <p className="py-12 text-center text-sm text-ink/50">
-            {t("loadingProducts")}{" "}
+            {t("loadingProducts")}
           </p>
         ) : error ? (
           <p className="py-12 text-center text-sm text-red-500">
-            {t("loadProductsError")}{" "}
+            {t("loadProductsError")}
           </p>
         ) : visible.length === 0 ? (
           <p className="py-12 text-center text-sm text-ink/50">
-            {t("noProducts")}{" "}
+            {t("noProducts")}
           </p>
         ) : (
           <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 lg:gap-x-[1.8%] lg:gap-y-10">

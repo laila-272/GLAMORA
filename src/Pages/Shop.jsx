@@ -4,17 +4,17 @@ import { useTranslation } from "react-i18next";
 import ProductListing from "./ProductListing";
 import { getProducts } from "../Services/productService.js";
 
-const GENDERS = {
-  women: "Women",
-  men: "Men",
-  unisex: "Unisex",
+const TYPE_ALIASES = {
+  women: ["women", "نسائي"],
+  men: ["men", "رجالي"],
+  unisex: ["unisex", "للجنسين"],
 };
 
 export default function Shop() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [params] = useSearchParams();
-  const gender = GENDERS[params.get("category")] || "";
+  const requestedType = params.get("type");
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +37,18 @@ export default function Shop() {
     };
 
     fetchProducts();
-  }, []);
+  }, [i18n.language]);
+
+  const normalizedKey = requestedType?.trim().toLowerCase();
+  const allowedValues = normalizedKey
+    ? (TYPE_ALIASES[normalizedKey] ?? [normalizedKey])
+    : [];
+
+  const gender = !requestedType
+    ? ""
+    : (products.find((product) =>
+        allowedValues.includes(product.type?.trim().toLowerCase()),
+      )?.type ?? requestedType);
 
   if (loading) {
     return (
@@ -57,7 +68,7 @@ export default function Shop() {
 
   return (
     <ProductListing
-      key={gender}
+      key={`${i18n.language}-${gender}`}
       crumbs={[
         { label: t("home"), to: "/" },
         { label: t("shopAll"), to: "/shop" },

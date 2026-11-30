@@ -184,7 +184,7 @@ function Details({ product: p }) {
           <>
             {" / "}
             <Link
-              to={`/shop?category=${encodeURIComponent(categoryLabel.toLowerCase())}`}
+              to={`/shop?type=${encodeURIComponent(categoryLabel.toLowerCase())}`}
               className="hover:underline"
             >
               {categoryLabel}

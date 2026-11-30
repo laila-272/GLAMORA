@@ -188,14 +188,16 @@ export default function ProductListing({
         />
       )}
 
-      <Select
-        label={t("gender")}
-        value={gender}
-        onChange={setGender}
-        allLabel={t("allGenders")}
-        options={genderOptions}
-        isArabic={isArabic}
-      />
+      {!initialGender && (
+        <Select
+          label={t("gender")}
+          value={gender}
+          onChange={setGender}
+          allLabel={t("allGenders")}
+          options={genderOptions}
+          isArabic={isArabic}
+        />
+      )}
 
       <div className="mt-5">
         <span className="mb-1.5 block text-[10px] font-medium">
@@ -220,14 +222,14 @@ export default function ProductListing({
         </div>
       </div>
 
-      <Select
+      {/* <Select
         label={t("size")}
         value={size}
         onChange={setSize}
         allLabel={t("allSizes")}
         options={sizeOptions}
         isArabic={isArabic}
-      />
+      /> */}
 
       <div className="mt-5">
         <span className="mb-1.5 block text-[10px] font-medium">

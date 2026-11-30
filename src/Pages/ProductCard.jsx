@@ -1,9 +1,11 @@
+import { Link } from "react-router-dom";
+
 export default function ProductCard({ product }) {
-  const { name, sizes, price, badge, image, alt } = product;
+  const { id, name, sizes, price, badge, image, alt } = product;
 
   return (
     <article className="group">
-      <a href="#product" className="block">
+      <Link to={`/product/${id}`} className="block">
         <div className="relative aspect-[79/95] overflow-hidden rounded-[3px] bg-cream">
           {image ? (
             <img
@@ -29,7 +31,7 @@ export default function ProductCard({ product }) {
 
         <p className="mt-0.5 text-[10px] text-mist">{sizes}</p>
         <p className="mt-1 text-[11px] font-semibold">{price}</p>
-      </a>
+      </Link>
     </article>
   );
 }

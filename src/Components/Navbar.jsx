@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import Logo from "../assets/logo.png";
 import { useCart } from "../Context/CartContext.jsx";
 import { useSettings } from "../Context/SettingsContext.jsx";
+
 const announcements = [
   { key: "freeDelivery", align: "text-left" },
   { key: "easyReturns", align: "text-center" },
@@ -17,9 +18,10 @@ const links = [
   { label: "shopAll", to: "/shop" },
   { label: "women", to: "/shop?type=women" },
   { label: "men", to: "/shop?type=men" },
+  { label: "unisex", to: "/shop?type=unisex" },
   { label: "brands", to: "/brands" },
   { label: "ourStory", to: "/our-story" },
-  { label: "contact", to: "/contact" },
+  // { label: "contact", to: "/contact" },
 ];
 
 const megaColumns = [
@@ -101,11 +103,10 @@ function MegaMenu({ id }) {
   );
 }
 
-function MobileMenu({ id, onClose }) {
-  const { t, i18n } = useTranslation();
+function MobileMenu({ id, onClose, isActiveLink }) {
+  const { t } = useTranslation();
   const [womenOpen, setWomenOpen] = useState(false);
   const womenId = useId();
-  const { pathname } = useLocation();
 
   return (
     <nav
@@ -168,7 +169,7 @@ function MobileMenu({ id, onClose }) {
                 to={l.to}
                 onClick={onClose}
                 className={`block py-3.5 ${
-                  matches(pathname, l.to) ? "font-semibold text-[#f4256b]" : ""
+                  isActiveLink(l.to) ? "font-semibold text-[#f4256b]" : ""
                 }`}
               >
                 {t(l.label)}
@@ -187,6 +188,7 @@ function MobileMenu({ id, onClose }) {
 
 export default function Navbar() {
   const { t, i18n } = useTranslation();
+
   const [mega, setMega] = useState({ open: false, pinned: false });
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -194,7 +196,11 @@ export default function Navbar() {
   const megaId = useId();
   const mobileId = useId();
 
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname, search } = location;
+
+  const params = new URLSearchParams(search);
+
   const { cartCount } = useCart();
   const { isAuthenticated, openAuth } = useAuth();
   const { settings } = useSettings();
@@ -202,12 +208,31 @@ export default function Navbar() {
   const storeLogo = settings?.logo
     ? `https://gallant-lightyellow-raccoon-71.hostingersite.com/storage/${settings.logo}`
     : Logo;
+
   const storeName = settings?.name || "GLAMORA";
+
+  const currentLanguage = i18n.language;
+
+  const isActiveLink = (to) => {
+    if (to === "/shop") {
+      return pathname === "/shop" && !params.has("type");
+    }
+
+    if (to.startsWith("/shop?")) {
+      const linkParams = new URLSearchParams(to.split("?")[1]);
+
+      return (
+        pathname === "/shop" && params.get("type") === linkParams.get("type")
+      );
+    }
+
+    return matches(pathname, to);
+  };
+
   const closeAll = useCallback(() => {
     setMega({ open: false, pinned: false });
     setMobileOpen(false);
   }, []);
-  const currentLanguage = i18n.language;
 
   const toggleLanguage = () => {
     const newLanguage = currentLanguage.startsWith("en") ? "ar" : "en";
@@ -215,9 +240,9 @@ export default function Navbar() {
     i18n.changeLanguage(newLanguage);
 
     localStorage.setItem("glamora-language", newLanguage);
-      window.dispatchEvent(new Event("languageChanged"));
-
+    window.dispatchEvent(new Event("languageChanged"));
   };
+
   useEffect(() => {
     const onPointerDown = (e) => {
       if (rootRef.current && !rootRef.current.contains(e.target)) {
@@ -242,7 +267,7 @@ export default function Navbar() {
 
   useEffect(() => {
     closeAll();
-  }, [pathname, closeAll]);
+  }, [pathname, search, closeAll]);
 
   const hoverOpen = () =>
     setMega((m) => (m.open ? m : { open: true, pinned: false }));
@@ -261,7 +286,6 @@ export default function Navbar() {
     <header ref={rootRef} id="top" className="sticky top-0 z-50">
       {/* Announcement bar */}
       <div dir="ltr" className="overflow-hidden bg-[#1D1D1B] text-white">
-        {" "}
         <div className="announcement-track flex h-8 w-max items-center">
           {[0, 1].map((group) => (
             <ul key={group} className="flex shrink-0 items-center">
@@ -327,7 +351,7 @@ export default function Navbar() {
                         <Link
                           to={l.to}
                           className={`${
-                            matches(pathname, l.to) ? linkActive : linkBase
+                            isActiveLink(l.to) ? linkActive : linkBase
                           } block py-5`}
                         >
                           {t(l.label)}
@@ -359,11 +383,7 @@ export default function Navbar() {
               </Link>
 
               {isAuthenticated ? (
-                <Link
-                  to="/account"
-                  aria-label="Account"
-                  className={`${iconButton} `}
-                >
+                <Link to="/account" aria-label="Account" className={iconButton}>
                   <User size={18} strokeWidth={1.5} />
                 </Link>
               ) : (
@@ -371,7 +391,7 @@ export default function Navbar() {
                   type="button"
                   onClick={openAuth}
                   aria-label="Sign in"
-                  className={`${iconButton} `}
+                  className={iconButton}
                 >
                   <User size={18} strokeWidth={1.5} />
                 </button>
@@ -390,6 +410,7 @@ export default function Navbar() {
                   </span>
                 )}
               </Link>
+
               <button
                 type="button"
                 onClick={toggleLanguage}
@@ -412,7 +433,13 @@ export default function Navbar() {
           </div>
         )}
 
-        {mobileOpen && <MobileMenu id={mobileId} onClose={closeAll} />}
+        {mobileOpen && (
+          <MobileMenu
+            id={mobileId}
+            onClose={closeAll}
+            isActiveLink={isActiveLink}
+          />
+        )}
       </div>
     </header>
   );
