@@ -354,6 +354,7 @@
     "footerNote": "Your supplied email is the contact detail for this question. No brand email address or phone number is assumed."
   },
   "productDetails": {
+    "sale": "SALE",
     "breadcrumb": "Breadcrumb",
     "home": "Home",
     "loading": "Loading product...",
@@ -587,7 +588,31 @@
       "codeSent": "A verification code has been sent to your email.",
       "newCodeSent": "A new verification code has been sent."
     }
-  }
+  },
+
+
+  "searchPage": {
+    "breadcrumb": "Search",
+    "title": "Find your signature.",
+    "resultsTitle": "Search results",
+    "subtitle": "A soft floral. A warm oud. A fragrance that feels like you.",
+    "placeholder": "Search by perfume name",
+    "home": "Home",
+    "loading": "Loading fragrances...",
+    "error": "Unable to search products. Please try again.",
+    "resultCount": "{{count}} results for \"{{query}}\"",
+    "singleResult": "1 result for \"{{query}}\"",
+    "clear": "Clear search",
+    "emptyTitle": "No scents found this time.",
+    "emptyDescription": "We couldn't find a match for \"{{query}}\". Try another fragrance name.",
+    "browse": "Browse all fragrances",
+    "recommendTitle": "A good place to start.",
+    "recommendSubtitle": "Fragrant favourites, thoughtfully chosen. A little inspiration while you look.",
+    "shopAll": "Shop all",
+    "noProducts": "No fragrances available right now."
+  
+}
+
 
 
 }

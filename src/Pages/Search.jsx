@@ -1,57 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Heart, Search as SearchIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-import { getProducts } from "../Services/productService.js";
+import { getProducts, searchProducts } from "../Services/productService.js";
+
 import { useAccount } from "../Context/AccountContext";
 import { egp } from "../Context/CartContext";
 import "../Styles/Home.css";
-
-const SUGGESTIONS = [
-  "evening scents",
-  "floral perfumes",
-  "oud",
-  "gift sets",
-  "perfumes for her",
-  "fresh citrus",
-  "warm woods",
-];
-
-const EMPTY_SUGGESTIONS = ["Oud", "Floral", "Musk"];
-
-const STOPWORDS = new Set([
-  "scent",
-  "scents",
-  "perfume",
-  "perfumes",
-  "fragrance",
-  "fragrances",
-  "for",
-  "the",
-  "a",
-  "and",
-  "of",
-]);
-
-const ALIASES = {
-  her: ["women"],
-  him: ["men"],
-  his: ["men"],
-  man: ["men"],
-  woman: ["women"],
-  evening: ["oriental", "woody"],
-  warm: ["woody", "oriental"],
-  woods: ["woody"],
-  citrus: ["fresh"],
-  spicy: ["oriental"],
-};
-
-const norm = (value) =>
-  String(value || "")
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[’']/g, "");
 
 function getProductImage(product) {
   const images = product.images || [];
@@ -65,48 +21,6 @@ function getProductImage(product) {
 
 function getProductPrice(product) {
   return Number(product.sale_price ?? product.original_price);
-}
-
-function haystack(product) {
-  const image = getProductImage(product);
-
-  const text = norm(
-    [
-      product.name,
-      product.brand?.name,
-      product.notes,
-      product.type,
-      product.family?.name,
-      product.family?.description,
-      product.brand?.description,
-      product.size,
-    ]
-      .filter(Boolean)
-      .join(" "),
-  );
-
-  return {
-    text,
-    words: new Set(text.split(/[^a-z0-9]+/).filter(Boolean)),
-  };
-}
-
-export function searchProducts(query, products = []) {
-  const tokens = norm(query)
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token && !STOPWORDS.has(token));
-
-  if (!tokens.length) return [];
-
-  return products.filter((product) => {
-    const { text, words } = haystack(product);
-
-    return tokens.every((token) =>
-      ALIASES[token]
-        ? ALIASES[token].some((alias) => words.has(alias))
-        : text.includes(token),
-    );
-  });
 }
 
 function ProductCard({ product }) {
@@ -168,7 +82,7 @@ function ProductCard({ product }) {
   );
 }
 
-function SearchEmptyState({ query, onSearch }) {
+function SearchEmptyState({ query, t }) {
   return (
     <div className="flex flex-col items-center px-4 pb-10 pt-4 text-center">
       <div className="relative flex h-[114px] w-[114px] items-center justify-center rounded-full bg-[#fff6f9]">
@@ -178,75 +92,59 @@ function SearchEmptyState({ query, onSearch }) {
       </div>
 
       <h2 className="mt-2 font-serif text-[20px] font-medium text-[#30252c]">
-        No scents found this time.
+        {t("searchPage.emptyTitle")}
       </h2>
 
       <p className="mt-2 max-w-[340px] text-[11px] leading-[1.7] text-[#777078]">
-        We couldn't find a match for "{query}".
-        <br />
-        Try another fragrance name, brand or scent note.
+        {t("searchPage.emptyDescription", { query })}
       </p>
 
       <Link
         to="/shop"
         className="mt-4 inline-flex h-[36px] min-w-[136px] items-center justify-center rounded-full bg-[#f72568] px-6 text-[11px] font-medium text-white transition-colors hover:bg-[#df1758]"
       >
-        Browse all fragrances
+        {t("searchPage.browse")}
       </Link>
-
-      <div className="mt-[46px] flex flex-wrap justify-center gap-2">
-        {EMPTY_SUGGESTIONS.map((suggestion) => (
-          <button
-            key={suggestion}
-            type="button"
-            onClick={() => onSearch(suggestion)}
-            className="flex h-[22px] min-w-[73px] items-center justify-center rounded-full bg-[#fff6f9] px-4 text-[9px] text-[#51464e] transition-colors hover:bg-[#ffeaf1]"
-          >
-            {suggestion}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
 
 export default function Search() {
+  const { t } = useTranslation();
+
   const [params, setParams] = useSearchParams();
 
   const query = (params.get("q") || "").trim();
 
   const [input, setInput] = useState(query);
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [recommended, setRecommended] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [recommendedLoading, setRecommendedLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
 
-    const fetchProducts = async () => {
+    const fetchRecommended = async () => {
       try {
-        setLoading(true);
-        setError("");
+        setRecommendedLoading(true);
 
         const data = await getProducts();
 
         if (active) {
-          setProducts(data);
+          setRecommended(data.slice(0, 3));
         }
       } catch (err) {
-        console.error("Failed to fetch search products:", err);
-
-        if (active) {
-          setError("Unable to load products. Please try again.");
-        }
+        console.error("Failed to fetch recommended products:", err);
       } finally {
         if (active) {
-          setLoading(false);
+          setRecommendedLoading(false);
         }
       }
     };
 
-    fetchProducts();
+    fetchRecommended();
 
     return () => {
       active = false;
@@ -255,6 +153,47 @@ export default function Search() {
 
   useEffect(() => {
     setInput(query);
+  }, [query]);
+
+  useEffect(() => {
+    let active = true;
+
+    const fetchSearchResults = async () => {
+      if (!query) {
+        setProducts([]);
+        setError("");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await searchProducts(query);
+
+        if (active) {
+          setProducts(data);
+        }
+      } catch (err) {
+        console.error("Failed to search products:", err);
+
+        if (active) {
+          setProducts([]);
+          setError("searchPage.error");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchSearchResults();
+
+    return () => {
+      active = false;
+    };
   }, [query]);
 
   const run = (value) => {
@@ -269,35 +208,24 @@ export default function Search() {
 
   const clear = () => run("");
 
-  const results = useMemo(
-    () => (query ? searchProducts(query, products) : []),
-    [query, products],
-  );
-
-  const recommended = useMemo(() => products.slice(0, 3), [products]);
-
   const searching = query.length > 0;
-
-  const shown = searching ? results : recommended;
 
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-20 pt-6 text-[#292329] md:px-6">
       <nav className="text-[10px] text-[#6d656c]" aria-label="Breadcrumb">
         <Link to="/" className="hover:underline">
-          Home
+          {t("searchPage.home")}
         </Link>{" "}
-        / <span>Search</span>
+        / <span>{t("searchPage.breadcrumb")}</span>
       </nav>
 
       <header className="mt-3">
         <h1 className="font-serif text-[28px] font-medium leading-tight md:text-[38px]">
-          {searching ? "Search results" : "Find your signature."}
+          {searching ? t("searchPage.resultsTitle") : t("searchPage.title")}
         </h1>
 
         {!searching && (
-          <p className="mt-2 text-[12px]">
-            A soft floral. A warm oud. A fragrance that feels like you.
-          </p>
+          <p className="mt-2 text-[12px]">{t("searchPage.subtitle")}</p>
         )}
       </header>
 
@@ -310,7 +238,7 @@ export default function Search() {
         className="mt-3 flex h-[40px] border border-[#e8e4e6]"
       >
         <label htmlFor="site-search" className="sr-only">
-          Search perfumes
+          {t("searchPage.placeholder")}
         </label>
 
         <input
@@ -318,87 +246,79 @@ export default function Search() {
           type="search"
           value={input}
           onChange={(e) => run(e.target.value)}
-          placeholder={'Try "rose", "oud" or "musk"'}
+          placeholder={t("searchPage.placeholder")}
           autoComplete="off"
           className="h-full min-w-0 flex-1 bg-white px-3 text-[11px] outline-none placeholder:text-[#8a8388]"
         />
 
         <button
           type="submit"
-          aria-label="Search"
+          aria-label={t("searchPage.breadcrumb")}
           className="flex h-full w-[40px] shrink-0 items-center justify-center bg-[#f72568] text-white"
         >
           <SearchIcon size={14} />
         </button>
       </form>
 
-      {!searching && (
-        <section className="mt-4" aria-labelledby="discovery-title">
-          <h2 id="discovery-title" className="text-[10px] font-semibold">
-            Search Discovery
-          </h2>
+      <section className={searching ? "mt-3" : "mt-10"} aria-live="polite">
+        {searching ? (
+          loading ? (
+            <p className="py-12 text-center text-[12px] text-[#777078]">
+              {t("searchPage.loading")}
+            </p>
+          ) : error ? (
+            <p className="py-12 text-center text-[12px] text-red-500">
+              {t(error)}
+            </p>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[10px] text-[#6d656c]">
+                  {t(
+                    products.length === 1
+                      ? "searchPage.singleResult"
+                      : "searchPage.resultCount",
+                    {
+                      count: products.length,
+                      query,
+                    },
+                  )}
+                </p>
 
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {SUGGESTIONS.map((suggestion) => (
-              <li key={suggestion}>
                 <button
                   type="button"
-                  onClick={() => run(suggestion)}
-                  className="bg-[#f3f1f2] px-3 py-1.5 text-[9px] text-[#4a424a] hover:bg-[#ece8ea]"
+                  onClick={clear}
+                  className="text-[10px] text-[#f72568] underline underline-offset-2"
                 >
-                  {suggestion}
+                  {t("searchPage.clear")}
                 </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className={searching ? "mt-3" : "mt-10"} aria-live="polite">
-        {loading ? (
-          <p className="py-12 text-center text-[12px] text-[#777078]">
-            Loading fragrances...
-          </p>
-        ) : error ? (
-          <p className="py-12 text-center text-[12px] text-red-500">{error}</p>
-        ) : searching ? (
-          <>
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[10px] text-[#6d656c]">
-                {results.length} {results.length === 1 ? "result" : "results"}{" "}
-                for "{query}"
-              </p>
-
-              <button
-                type="button"
-                onClick={clear}
-                className="text-[10px] text-[#f72568] underline underline-offset-2"
-              >
-                Clear search
-              </button>
-            </div>
-
-            {results.length === 0 ? (
-              <SearchEmptyState query={query} onSearch={run} />
-            ) : (
-              <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3">
-                {shown.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
               </div>
-            )}
-          </>
+
+              {products.length === 0 ? (
+                <SearchEmptyState query={query} t={t} />
+              ) : (
+                <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3">
+                  {products.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              )}
+            </>
+          )
+        ) : recommendedLoading ? (
+          <p className="py-12 text-center text-[12px] text-[#777078]">
+            {t("searchPage.loading")}
+          </p>
         ) : (
           <>
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
               <div>
                 <h2 className="font-serif text-[28px] font-semibold leading-tight md:text-[32px]">
-                  A good place to start.
+                  {t("searchPage.recommendTitle")}
                 </h2>
 
                 <p className="mt-2 text-[11px] text-[#6d656c]">
-                  Fragrant favourites, thoughtfully chosen. A little inspiration
-                  while you look.
+                  {t("searchPage.recommendSubtitle")}
                 </p>
               </div>
 
@@ -406,13 +326,13 @@ export default function Search() {
                 to="/shop"
                 className="text-[11px] text-[#f72568] underline underline-offset-2"
               >
-                Shop all →
+                {t("searchPage.shopAll")} →
               </Link>
             </div>
 
             {recommended.length === 0 ? (
               <p className="py-12 text-center text-[12px] text-[#777078]">
-                No fragrances available right now.
+                {t("searchPage.noProducts")}
               </p>
             ) : (
               <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3">

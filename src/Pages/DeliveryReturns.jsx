@@ -23,8 +23,8 @@ export default function DeliveryReturns() {
         if (isMounted) {
           setPolicies(data.filter((policy) => policy.is_active));
         }
-      } catch (error) {
-        console.error("Failed to fetch policies:", error);
+      } catch (err) {
+        console.error("Failed to fetch policies:", err);
 
         if (isMounted) {
           setError(true);
@@ -44,37 +44,79 @@ export default function DeliveryReturns() {
   }, [i18n.language]);
 
   return (
-    <main className="mx-auto max-w-[760px] px-4 pb-16 pt-3 text-[#292329] md:px-6">
-      <nav className="text-[10px] text-[#888087]" aria-label={t("breadcrumb")}>
-        <Link to="/" className="hover:underline">
+    <main className="mx-auto max-w-[780px] px-4 pb-16 pt-4 text-[#292329] md:px-6">
+      <nav
+        className="flex items-center gap-1.5 text-[11px] text-[#888087]"
+        aria-label={t("breadcrumb")}
+      >
+        <Link
+          to="/"
+          className="transition-colors hover:text-[#f72568] hover:underline"
+        >
           {t("home")}
-        </Link>{" "}
-        / <span>{t("policies")}</span>
+        </Link>
+        <span>/</span>
+        <span className="text-[#4a424a]">{t("policies")}</span>
       </nav>
 
-      <h1 className="mt-5 font-serif text-[40px] font-medium leading-none md:text-[52px]">
-        {t("policies")}
-      </h1>
+      <header className="mt-5 border-b border-[#f1eeef] pb-6">
+        <h1 className="font-serif text-[38px] font-medium leading-tight tracking-[-0.01em] md:text-[48px]">
+          {t("policies")}
+        </h1>
+        <p className="mt-2 text-[13px] leading-relaxed text-[#777078]">
+          {t("policiesSubtitle", {
+            defaultValue:
+              "Everything you need to know about shipping, delivery timelines, and returns.",
+          })}
+        </p>
+      </header>
 
       {loading ? (
-        <p className="mt-8 text-[13px] text-[#888087]">
-          {t("loadingPolicies")}
-        </p>
+        <div className="mt-8 space-y-5" aria-busy="true">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div
+              key={index}
+              className="animate-pulse rounded-2xl border border-[#f1eeef] bg-[#fffafb] p-6"
+            >
+              <div className="h-5 w-48 rounded-md bg-[#f3e6eb]" />
+              <div className="mt-4 space-y-2.5">
+                <div className="h-3.5 w-full rounded bg-[#f6ecef]" />
+                <div className="h-3.5 w-11/12 rounded bg-[#f6ecef]" />
+                <div className="h-3.5 w-4/5 rounded bg-[#f6ecef]" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : error ? (
-        <p className="mt-8 text-[13px] text-[#888087]">
-          {t("policyLoadError")}
-        </p>
+        <div
+          role="alert"
+          className="mt-8 rounded-2xl border border-[#f8dbe4] bg-[#fdf5f8] p-6 text-[13px] text-[#6d656c]"
+        >
+          <p className="font-medium text-[#292329]">{t("policyLoadError")}</p>
+        </div>
       ) : policies.length === 0 ? (
-        <p className="mt-8 text-[13px] text-[#888087]">{t("noPolicies")}</p>
+        <div className="mt-8 rounded-2xl bg-[#fdf5f8] p-6 text-[13px] text-[#6d656c]">
+          <p>{t("noPolicies")}</p>
+        </div>
       ) : (
-        <div className="mt-8 space-y-8 text-[13px] leading-relaxed text-[#3a323a]">
-          {policies.map((policy) => (
-            <section key={policy.id}>
-              <h2 className="font-serif text-[20px] font-semibold">
-                {policy.title}
-              </h2>
+        <div className="mt-8 space-y-5">
+          {policies.map((policy, index) => (
+            <section
+              key={policy.id}
+              className="rounded-2xl border border-[#f1eeef] bg-white p-6 transition-colors hover:border-[#f6dde6]"
+            >
+              <div className="flex items-baseline gap-3">
+                <span className="text-[11px] font-semibold tracking-wider text-[#f72568]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h2 className="font-serif text-[21px] font-semibold leading-snug text-[#292329]">
+                  {policy.title}
+                </h2>
+              </div>
 
-              <p className="mt-2 whitespace-pre-line">{policy.content}</p>
+              <p className="mt-3 whitespace-pre-line text-[13px] leading-[1.8] text-[#4a424a]">
+                {policy.content}
+              </p>
             </section>
           ))}
         </div>

@@ -17,6 +17,17 @@ const FILTER_OPTIONS = [
   },
 ];
 
+const IMAGE_BASE_URL =
+  "https://gallant-lightyellow-raccoon-71.hostingersite.com";
+
+const getImageUrl = (path) => {
+  if (!path) return "";
+
+  if (/^https?:\/\//i.test(path)) return path;
+
+  return `${IMAGE_BASE_URL}/${path.replace(/^\/+/, "")}`;
+};
+
 const getMainImage = (images = []) => {
   if (!Array.isArray(images) || images.length === 0) return null;
 
@@ -44,6 +55,7 @@ const normalizeType = (rawType) => {
   if (!value) return "";
   if (value === "all" || value === "الكل") return "all";
   if (value.includes("unisex") || value.includes("للجنسين")) return "unisex";
+
   if (
     [
       "women",
@@ -58,6 +70,7 @@ const normalizeType = (rawType) => {
   ) {
     return "women";
   }
+
   if (["men", "man", "mens", "male", "m", "رجالي", "رجال"].includes(value)) {
     return "men";
   }
@@ -82,7 +95,7 @@ const mapProduct = (product) => {
     sizes: product.size || product.sizes || "",
     price: formatPrice(product.sale_price ?? product.original_price),
     badge: hasDiscount ? "Sale" : null,
-    image: image?.path || image?.url || "",
+    image: getImageUrl(image?.path || image?.url || ""),
     alt: image?.alt_text || product.name,
     type: normalizeType(product.type),
   };
@@ -147,14 +160,17 @@ export default function Categories() {
 
   const getFilterLabel = (option) => {
     const translated = t(option.labelKey);
+
     if (translated && translated !== option.labelKey) {
       return translated;
     }
+
     return isArabic ? option.fallbackAr : option.fallbackEn;
   };
 
   const filteredProducts = useMemo(() => {
     if (activeKey === "all") return products;
+
     return products.filter((product) => product.type === activeKey);
   }, [products, activeKey]);
 

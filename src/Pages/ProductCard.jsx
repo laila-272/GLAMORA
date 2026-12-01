@@ -1,7 +1,20 @@
 import { Link } from "react-router-dom";
+import ProductPrice from "./ProductPrice";
 
 export default function ProductCard({ product }) {
-  const { id, name, sizes, price, badge, image, alt } = product;
+  const {
+    id,
+    name,
+    sizes,
+    size,
+    original_price,
+    sale_price,
+    originalPrice,
+    salePrice,
+    badge,
+    image,
+    alt,
+  } = product;
 
   return (
     <article className="group">
@@ -10,7 +23,7 @@ export default function ProductCard({ product }) {
           {image ? (
             <img
               src={image}
-              alt={alt}
+              alt={alt || name}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
@@ -29,8 +42,13 @@ export default function ProductCard({ product }) {
 
         <h3 className="mt-3 font-serif text-[13px] leading-snug">{name}</h3>
 
-        <p className="mt-0.5 text-[10px] text-mist">{sizes}</p>
-        <p className="mt-1 text-[11px] font-semibold">{price}</p>
+        <p className="mt-0.5 text-[10px] text-mist">{sizes || size}</p>
+
+        <ProductPrice
+          originalPrice={originalPrice ?? original_price}
+          salePrice={salePrice ?? sale_price}
+          className="mt-1"
+        />
       </Link>
     </article>
   );

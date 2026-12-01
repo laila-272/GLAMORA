@@ -1,7 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Package, Wallet } from "lucide-react";
+import { Package, Wallet, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import AccountLayout from "./AccountLayout";
@@ -9,6 +8,9 @@ import Modal from "./Modal";
 import { useAccount } from "../../Context/AccountContext.jsx";
 import { egp } from "../../Context/CartContext.jsx";
 import { getOrderById } from "../../Services/OrdersService.js";
+import api from "../../Services/api.js";
+
+const MAX_REVIEW_CHARS = 500;
 
 const inputCls =
   "w-full rounded-xl border border-[#eae7e9] bg-white px-4 text-[12px] outline-none placeholder:text-[#b9b3b8] focus:border-[#f72568]";
@@ -24,8 +26,12 @@ const REASONS = [
 const formatDate = (date, language) => {
   if (!date) return "—";
 
-  return new Date(date).toLocaleDateString(
-    language === "ar" ? "ar-EG" : "en-GB",
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return "—";
+
+  return parsedDate.toLocaleDateString(
+    language?.startsWith("ar") ? "ar-EG" : "en-GB",
     {
       day: "2-digit",
       month: "short",
@@ -46,8 +52,332 @@ const formatStatus = (status, t) => {
   });
 };
 
+// Display product name according to the selected app language.
+function getProductName(item, language) {
+  const isArabic = language?.startsWith("ar");
+
+  if (isArabic) {
+    return item.product_name || item.product?.name || "";
+  }
+
+  return item.product?.name || item.product_name || "";
+}
+
+function ProductReview({ item }) {
+  const { i18n } = useTranslation();
+
+  const existingReview =
+    item.review || item.user_review || item.reviews?.[0] || null;
+
+  const productId = item.product_id ?? item.product?.id;
+
+  // Keep the English name for matching reviews returned by the API.
+  const productName = item.product?.name || item.product_name || "";
+
+  // Use the selected language for display only.
+  const displayProductName = getProductName(item, i18n.language);
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [rating, setRating] = useState(existingReview?.rating || 0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [comment, setComment] = useState(existingReview?.comment || "");
+  const [loading, setLoading] = useState(false);
+  const [fetchingReview, setFetchingReview] = useState(true);
+  const [error, setError] = useState("");
+
+  const [submittedReview, setSubmittedReview] = useState(
+    existingReview
+      ? {
+          rating: Number(existingReview.rating) || 0,
+          comment: existingReview.comment || "",
+        }
+      : null,
+  );
+
+  // Fetch saved review when the component mounts.
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchReview = async () => {
+      try {
+        const response = await api.get("/reviews");
+        const payload = response.data;
+
+        const reviews = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : Array.isArray(payload?.reviews)
+              ? payload.reviews
+              : Array.isArray(payload?.data?.data)
+                ? payload.data.data
+                : [];
+
+        const matchingReview = reviews.find((review) => {
+          const reviewProductName =
+            typeof review.product === "string"
+              ? review.product
+              : review.product?.name || review.product_name || "";
+
+          return (
+            String(reviewProductName).trim().toLowerCase() ===
+            String(productName).trim().toLowerCase()
+          );
+        });
+
+        if (!cancelled && matchingReview) {
+          const savedReview = {
+            rating: Number(matchingReview.rating) || 0,
+            comment: matchingReview.comment || "",
+          };
+
+          setSubmittedReview(savedReview);
+          setRating(savedReview.rating);
+          setComment(savedReview.comment);
+        }
+      } catch (err) {
+        console.error("Failed to fetch reviews:", err);
+      } finally {
+        if (!cancelled) {
+          setFetchingReview(false);
+        }
+      }
+    };
+
+    fetchReview();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, productName]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!rating) {
+      setError("Please select a rating.");
+      return;
+    }
+
+    if (!comment.trim()) {
+      setError("Please write your review.");
+      return;
+    }
+
+    if (!productId) {
+      setError("Product information is missing.");
+      return;
+    }
+
+    const trimmedComment = comment.trim();
+
+    try {
+      setLoading(true);
+
+      const response = await api.post("/reviews", {
+        comment: trimmedComment,
+        rating,
+        product_id: productId,
+      });
+
+      const savedReview = response.data?.data || response.data || {};
+
+      setSubmittedReview({
+        rating: Number(savedReview.rating) || rating,
+        comment: savedReview.comment || trimmedComment,
+      });
+
+      setIsOpen(false);
+    } catch (err) {
+      console.error("Failed to submit review:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (fetchingReview) {
+    return (
+      <div className="mt-4 rounded-2xl bg-[#fdf5f8] p-5">
+        <p className="text-[11px] text-[#7c747b]">Loading review...</p>
+      </div>
+    );
+  }
+
+  if (submittedReview) {
+    return (
+      <div className="mt-4 w-full rounded-2xl bg-[#fdf5f8] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 className="text-[12px] font-semibold text-[#1f1a1d]">
+              Review {displayProductName}
+            </h3>
+
+            <div className="flex items-center gap-1 text-[#f72568]">
+              {Array.from({ length: 5 }).map((_, index) => {
+                const starValue = index + 1;
+
+                return (
+                  <Star
+                    key={starValue}
+                    size={14}
+                    strokeWidth={1.6}
+                    fill={
+                      starValue <= submittedReview.rating
+                        ? "#f72568"
+                        : "transparent"
+                    }
+                    className="text-[#f72568]"
+                  />
+                );
+              })}
+            </div>
+
+            <span className="text-[11px] text-[#7c747b]">
+              ({submittedReview.rating} / 5)
+            </span>
+          </div>
+
+          <span className="rounded-full bg-white px-3 py-1 text-[10px] font-medium text-[#5b6a46]">
+            Reviewed
+          </span>
+        </div>
+
+        <p className="mt-3 text-[12px] leading-relaxed text-[#4a424a]">
+          {submittedReview.comment}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 w-full">
+      {!isOpen ? (
+        <button
+          type="button"
+          onClick={() => {
+            setIsOpen(true);
+            setError("");
+          }}
+          className="flex w-full items-center justify-between rounded-2xl bg-[#fdf5f8] px-5 py-3.5 text-left transition-colors hover:bg-[#fbecef]"
+        >
+          <span className="text-[12px] font-semibold text-[#1f1a1d]">
+            Review {displayProductName}
+          </span>
+
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#f72568]">
+            Write a review <span>+</span>
+          </span>
+        </button>
+      ) : (
+        <div className="rounded-2xl bg-[#fdf5f8] p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-[13px] font-semibold text-[#1f1a1d]">
+              Review {displayProductName}
+            </h3>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                setError("");
+              }}
+              className="text-[11px] text-[#f72568] underline underline-offset-2"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="text-[12px] font-medium text-[#1f1a1d]">
+                Your rating
+              </span>
+
+              <div className="flex items-center gap-2">
+                {Array.from({ length: 5 }).map((_, index) => {
+                  const starValue = index + 1;
+                  const activeRating = hoverRating || rating;
+
+                  return (
+                    <button
+                      key={starValue}
+                      type="button"
+                      onClick={() => setRating(starValue)}
+                      onMouseEnter={() => setHoverRating(starValue)}
+                      onMouseLeave={() => setHoverRating(0)}
+                      aria-label={`${starValue} stars`}
+                      className="transition-transform hover:scale-110"
+                    >
+                      <Star
+                        size={17}
+                        strokeWidth={1.6}
+                        fill={
+                          starValue <= activeRating ? "#f72568" : "transparent"
+                        }
+                        className="text-[#f72568]"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="text-[11px] text-[#7c747b]">
+                {rating > 0 ? `${rating} out of 5 stars` : "Select a rating"}
+              </span>
+            </div>
+
+            <label
+              htmlFor={`review-${item.id}`}
+              className="mb-2 mt-4 block text-[12px] font-medium text-[#1f1a1d]"
+            >
+              Your review
+            </label>
+
+            <textarea
+              id={`review-${item.id}`}
+              rows={4}
+              maxLength={MAX_REVIEW_CHARS}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="Tell us about the scent, lasting power, and what you liked."
+              className="w-full resize-none rounded-xl border border-[#ece6e9] bg-white px-4 py-3 text-[12px] text-[#1f1a1d] outline-none placeholder:text-[#b5aeb4] focus:border-[#f72568]"
+              required
+            />
+
+            {error && (
+              <p role="alert" className="mt-2 text-[11px] text-[#f72568]">
+                {error}
+              </p>
+            )}
+
+            <div className="mt-3 flex items-center justify-between gap-4">
+              <span className="text-[11px] text-[#7c747b]">
+                {comment.length} / {MAX_REVIEW_CHARS} characters
+              </span>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex h-10 items-center justify-center rounded-full bg-[#f72568] px-6 text-[12px] font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Submitting..." : "Submit review"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ReturnModal({ order, onClose, onDone }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [picked, setPicked] = useState([]);
   const [reason, setReason] = useState("");
@@ -78,15 +408,12 @@ function ReturnModal({ order, onClose, onDone }) {
     onDone(
       order.items
         .filter((item) => picked.includes(item.id))
-        .map((item) => item.product_name),
+        .map((item) => getProductName(item, i18n.language)),
     );
   };
 
   return (
-    <Modal
-      title={t("orderDetails.returnModal.title")}
-      onClose={onClose}
-    >
+    <Modal title={t("orderDetails.returnModal.title")} onClose={onClose}>
       <form onSubmit={submit}>
         <p className="mt-3 text-[11px] text-[#6d656c]">
           {t("orderDetails.returnModal.description", {
@@ -110,8 +437,9 @@ function ReturnModal({ order, onClose, onDone }) {
                 onChange={() => toggle(item.id)}
                 className="accent-[#f72568]"
               />
-              {item.product_name} · {item.product?.size || "—"} ·{" "}
-              {t("orderDetails.qty")} {item.quantity}
+              {getProductName(item, i18n.language)} ·{" "}
+              {item.product?.size || "—"} · {t("orderDetails.qty")}{" "}
+              {item.quantity}
             </label>
           ))}
         </fieldset>
@@ -134,9 +462,9 @@ function ReturnModal({ order, onClose, onDone }) {
             {t("orderDetails.returnModal.selectReasonPlaceholder")}
           </option>
 
-          {REASONS.map((item) => (
+          {REASONS.map((item, index) => (
             <option key={item} value={item}>
-              {t(`orderDetails.returnModal.reasons.${REASONS.indexOf(item)}`)}
+              {t(`orderDetails.returnModal.reasons.${index}`)}
             </option>
           ))}
         </select>
@@ -197,10 +525,7 @@ function ContactModal({ order, onClose, onDone }) {
   };
 
   return (
-    <Modal
-      title={t("orderDetails.contactModal.title")}
-      onClose={onClose}
-    >
+    <Modal title={t("orderDetails.contactModal.title")} onClose={onClose}>
       <form onSubmit={submit}>
         <p className="mt-3 text-[11px] text-[#6d656c]">
           {t("orderDetails.contactModal.orderInfo", {
@@ -312,10 +637,7 @@ export default function OrderDetails() {
         console.error("Failed to load order:", err);
 
         if (!cancelled) {
-          setError(
-            err.response?.data?.message ||
-              t("orderDetails.loadError"),
-          );
+          setError(err.response?.data?.message || t("orderDetails.loadError"));
         }
       } finally {
         if (!cancelled) {
@@ -372,9 +694,7 @@ export default function OrderDetails() {
   const address = [
     order.street,
     order.building,
-    order.floor
-      ? `${t("orderDetails.floor")} ${order.floor}`
-      : null,
+    order.floor ? `${t("orderDetails.floor")} ${order.floor}` : null,
     order.area,
     order.governorate,
   ].filter(Boolean);
@@ -408,51 +728,55 @@ export default function OrderDetails() {
 
           <ul className="mt-5">
             {items.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-center gap-5 border-b border-[#f1eeef] py-4 md:gap-8"
-              >
-                <div className="flex h-[80px] w-[70px] shrink-0 items-center justify-center rounded-xl bg-[#fff5f8]">
-                  {(() => {
-                    const mainImage = item.product?.images?.find(
-                      (image) => image.is_active && image.purpose === "main",
-                    );
+              <li key={item.id} className="border-b border-[#f1eeef] py-5">
+                <div className="flex items-center gap-5 md:gap-8">
+                  <div className="flex h-[80px] w-[70px] shrink-0 items-center justify-center rounded-xl bg-[#fff5f8]">
+                    {(() => {
+                      const mainImage = item.product?.images?.find(
+                        (image) => image.is_active && image.purpose === "main",
+                      );
 
-                    return mainImage?.path ? (
-                      <img
-                        src={mainImage.path}
-                        alt={mainImage.alt_text || item.product_name}
-                        className="max-h-full max-w-full object-contain"
-                      />
-                    ) : (
-                      <Package
-                        size={25}
-                        strokeWidth={1.2}
-                        className="text-[#d7a5b6]"
-                      />
-                    );
-                  })()}
+                      return mainImage?.path ? (
+                        <img
+                          src={mainImage.path}
+                          alt={
+                            mainImage.alt_text ||
+                            getProductName(item, i18n.language)
+                          }
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      ) : (
+                        <Package
+                          size={25}
+                          strokeWidth={1.2}
+                          className="text-[#d7a5b6]"
+                        />
+                      );
+                    })()}
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold">
+                      {getProductName(item, i18n.language)}
+                    </p>
+
+                    <p className="mt-1.5 text-[11px] text-[#6d656c]">
+                      {item.product?.type || t("orderDetails.fragrance")} ·{" "}
+                      {item.product?.size || "—"} · {t("orderDetails.qty")}{" "}
+                      {item.quantity}
+                    </p>
+
+                    <p className="mt-1.5 text-[12px] font-semibold">
+                      {egp(item.subtotal)}
+                    </p>
+
+                    <p className="mt-1 text-[10px] text-[#888087]">
+                      {egp(item.unit_price)} {t("orderDetails.each")}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold">
-                    {item.product_name}
-                  </p>
-
-                  <p className="mt-2 text-[11px] text-[#6d656c]">
-                    {item.product?.type || t("orderDetails.fragrance")} ·{" "}
-                    {item.product?.size || "—"} · {t("orderDetails.qty")}{" "}
-                    {item.quantity}
-                  </p>
-
-                  <p className="mt-2 text-[12px] font-semibold">
-                    {egp(item.subtotal)}
-                  </p>
-
-                  <p className="mt-1 text-[10px] text-[#888087]">
-                    {egp(item.unit_price)} {t("orderDetails.each")}
-                  </p>
-                </div>
+                {delivered && <ProductReview item={item} />}
               </li>
             ))}
           </ul>

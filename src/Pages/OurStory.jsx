@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Tag, Leaf, RotateCcw, Users, Gift, Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import "../index.css";
+
 import perfumes from "../assets/perfumes.png";
 import perfumes1 from "../assets/perfumes1.png";
 import perfume1 from "../assets/1.png";
@@ -10,7 +11,20 @@ import perfume3 from "../assets/3.png";
 import notes1 from "../assets/notes1.png";
 import notes2 from "../assets/notes2.png";
 import notes3 from "../assets/notes3.png";
+
 import { useSettings } from "../Context/SettingsContext.jsx";
+
+const IMAGE_BASE_URL =
+  "https://gallant-lightyellow-raccoon-71.hostingersite.com/storage";
+
+const getImageUrl = (path) => {
+  if (!path) return "";
+
+  if (/^https?:\/\//i.test(path)) return path;
+
+  return `${IMAGE_BASE_URL}/${path.replace(/^\/+/, "")}`;
+};
+
 const highlights = [
   { icon: Tag, label: "storySizeLabel", value: "storySizeValue" },
   { icon: Leaf, label: "storyFamiliesLabel", value: "storyFamiliesValue" },
@@ -76,6 +90,7 @@ function Reveal({ children, delay = 0, variant = "up", className = "" }) {
     );
 
     observer.observe(el);
+
     return () => observer.disconnect();
   }, []);
 
@@ -92,16 +107,38 @@ function Reveal({ children, delay = 0, variant = "up", className = "" }) {
   );
 }
 
+function StoryImage({ path, fallback, alt, className }) {
+  const [imageSrc, setImageSrc] = useState(getImageUrl(path) || fallback);
+
+  useEffect(() => {
+    setImageSrc(getImageUrl(path) || fallback);
+  }, [path, fallback]);
+
+  return (
+    <img
+      src={imageSrc}
+      alt={alt}
+      onError={() => {
+        if (imageSrc !== fallback) {
+          setImageSrc(fallback);
+        }
+      }}
+      className={className}
+    />
+  );
+}
+
 // Navbar and Footer come from <Layout />, so they are not rendered here.
 export default function OurStory() {
   const { t } = useTranslation();
   const { settings } = useSettings();
-  // console.log("Our Story Settings:", settings);
-  console.log(
-    "Story Sections Details:",
-    JSON.stringify(settings?.story_sections, null, 2),
-  );
- const storySections = settings?.story_sections || [];
+
+  const storySections = settings?.story_sections || [];
+
+  console.log("Our Story Settings:", settings);
+  console.log("Story Image Path:", storySections[0]?.image);
+  console.log("Story Image URL:", getImageUrl(storySections[0]?.image));
+
   return (
     <main className="overflow-x-hidden text-[#2a1a1c]">
       {/* Iconic brands */}
@@ -117,14 +154,16 @@ export default function OurStory() {
                 </>
               )}
             </h1>
+
             <p className="animate-fade-up delay-100 mt-6 max-w-[27em] text-[13px] leading-[1.6] md:text-[14px]">
               {storySections[0]?.content || t("storyHeroDescription")}
             </p>
           </div>
 
           <div className="animate-fade-up delay-200 order-1 overflow-hidden rounded-[40px] lg:order-2">
-            <img
-              src={perfumes1}
+            <StoryImage
+              path={storySections[0]?.image || settings?.cover_image}
+              fallback={perfumes1}
               alt={t("storyHeroImageAlt")}
               className="aspect-[0.97/1] w-full object-cover transition-transform duration-700 ease-out hover:scale-105"
             />
@@ -136,8 +175,9 @@ export default function OurStory() {
       <section className="bg-gradient-to-r from-[#efeff0] via-[#fbf8f9] to-[#fffafc]">
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-6 py-12 md:px-[7%] lg:grid-cols-[1fr_1.05fr] lg:gap-[6%] lg:py-[3.5%]">
           <Reveal variant="scale" className="overflow-hidden rounded-[45px]">
-            <img
-              src={perfumes}
+            <StoryImage
+              path={storySections[1]?.image}
+              fallback={perfumes}
               alt={t("storyFragranceImageAlt")}
               className="aspect-square w-full object-cover transition-transform duration-700 ease-out hover:scale-105"
             />
@@ -154,6 +194,7 @@ export default function OurStory() {
                   </>
                 )}
               </h2>
+
               <p className="mt-5 max-w-[34em] text-[13px] leading-[1.6] text-[#3a2a2d] md:text-[14px]">
                 {storySections[1]?.content ||
                   t("storyFragranceDescription")}{" "}
@@ -167,6 +208,7 @@ export default function OurStory() {
                     <Icon size={11} strokeWidth={1.5} className="shrink-0" />
                     <span>{t(label)}</span>
                   </div>
+
                   <p className="font-mono-label mt-2 text-[12px] md:text-[14px]">
                     {t(value)}
                   </p>
@@ -233,10 +275,12 @@ export default function OurStory() {
                       <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#f4256b] text-[#f4256b] transition-colors duration-300 group-hover:bg-[#f4256b] group-hover:text-white">
                         <Icon size={12} strokeWidth={1.5} />
                       </span>
+
                       <div>
                         <p className="font-serif text-[17px] leading-tight">
                           {t(title)}
                         </p>
+
                         <p className="mt-1 text-[10px] text-[#6b5b5e]">
                           {t(text)}
                         </p>
@@ -290,9 +334,11 @@ export default function OurStory() {
                     />
                   )}
                 </div>
+
                 <p className="font-mono-label mt-5 text-[8px] uppercase tracking-wide text-[#f4256b]">
                   {t(d.label)}
                 </p>
+
                 <p className="mt-2 text-[10px] text-[#6b5b5e]">{t(d.text)}</p>
               </Reveal>
             ))}

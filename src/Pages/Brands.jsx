@@ -5,12 +5,18 @@ import { getBrands } from "../Services/brandService.js";
 import { getProducts } from "../Services/productService.js";
 import "../index.css";
 
-const getBrandSlug = (name) =>
-  name
-    .toLowerCase()
-    .replace(/&/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+const IMAGE_BASE_URL =
+  "https://gallant-lightyellow-raccoon-71.hostingersite.com";
+
+const getImageUrl = (path) => {
+  if (!path) return "";
+
+  if (/^https?:\/\//i.test(path)) return path;
+
+  const cleanPath = path.replace(/^\/+/, "").replace(/^storage\//, "");
+
+  return `${IMAGE_BASE_URL}/storage/${cleanPath}`;
+};
 
 export default function Brands() {
   const { t, i18n } = useTranslation();
@@ -39,6 +45,7 @@ export default function Brands() {
         }
       } catch (err) {
         if (!cancelled) {
+          console.error("Failed to load brands:", err);
           setError("Unable to load brands. Please try again.");
         }
       } finally {
@@ -99,13 +106,17 @@ export default function Brands() {
 
       <section className="mt-8 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
         {brands.map((brand) => {
-const slug = brand.id;
-          const count = products.filter(
-            (product) => product.brand_id === brand.id,
-          ).length;
+          const slug = brand.id;
 
-          const coverImage = brand.images?.find(
-            (image) => image.is_active && image.purpose === "cover",
+         const count = products.filter(
+           (product) =>
+             product.brand_id === brand.id && product.is_active === true,
+         ).length;
+
+          const brandImage = brand.images?.find(
+            (image) =>
+              image.is_active &&
+              (image.purpose === "cover" || image.purpose === "main"),
           );
 
           return (
@@ -114,10 +125,11 @@ const slug = brand.id;
               to={`/brands/${slug}`}
               className="min-w-0 rounded-2xl border border-[#efe5e8] bg-white p-2 sm:p-3"
             >
-              {coverImage?.path ? (
+              {brandImage?.path ? (
                 <img
-                  src={coverImage.path}
-                  alt={coverImage.alt_text || brand.name}
+                  src={getImageUrl(brandImage.path)}
+                  alt={brandImage.alt_text || brand.name}
+                  loading="lazy"
                   className="aspect-[3/2] w-full rounded-lg object-cover"
                 />
               ) : (

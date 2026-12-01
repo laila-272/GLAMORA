@@ -1,15 +1,237 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Heart, Minus, Plus, Share2 } from "lucide-react";
+import {
+  Heart,
+  Minus,
+  Plus,
+  Share2,
+  Star,
+  CheckCircle2,
+  ShoppingBag,
+  AlertCircle,
+} from "lucide-react";
 
 import { getProducts } from "../Services/productService.js";
+import api from "../Services/api.js";
 import { useCart } from "../Context/CartContext";
 import { useAccount } from "../Context/AccountContext.jsx";
+import ProductPrice from "./ProductPrice.jsx";
+
+const IMAGE_BASE_URL =
+  "https://gallant-lightyellow-raccoon-71.hostingersite.com";
+
+const getImageUrl = (path) => {
+  if (!path) return "";
+
+  if (/^https?:\/\//i.test(path)) return path;
+
+  return `${IMAGE_BASE_URL}/${path.replace(/^\/+/, "")}`;
+};
 
 const TABS = ["notes", "brand", "care"];
 
-const egp = (n) => `EGP ${Number(n).toLocaleString("en-US")}`;
+const formatReviewDate = (date, language) => {
+  if (!date) return "";
+
+  return new Date(date).toLocaleDateString(
+    language === "ar" ? "ar-EG" : "en-GB",
+    {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    },
+  );
+};
+
+function ProductReviews({ product }) {
+  const { i18n } = useTranslation();
+
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchReviews = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/reviews");
+
+        const responseData = response.data;
+
+        const allReviews = Array.isArray(responseData)
+          ? responseData
+          : Array.isArray(responseData?.data)
+            ? responseData.data
+            : Array.isArray(responseData?.reviews)
+              ? responseData.reviews
+              : Array.isArray(responseData?.data?.data)
+                ? responseData.data.data
+                : [];
+
+        const productReviews = allReviews.filter((review) => {
+          const reviewProductId = review.product_id ?? review.product?.id;
+
+          if (reviewProductId != null) {
+            return String(reviewProductId) === String(product.id);
+          }
+
+          const reviewProductName =
+            typeof review.product === "string"
+              ? review.product
+              : review.product?.name || review.product_name;
+
+          return (
+            reviewProductName?.trim().toLowerCase() ===
+            product.name?.trim().toLowerCase()
+          );
+        });
+
+        if (!cancelled) {
+          setReviews(productReviews);
+        }
+      } catch (err) {
+        console.error("Failed to fetch product reviews:", err);
+
+        if (!cancelled) {
+          setError("Unable to load reviews. Please try again later.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchReviews();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [product.id, product.name]);
+
+  const averageRating =
+    reviews.length > 0
+      ? (
+          reviews.reduce(
+            (total, review) => total + Number(review.rating || 0),
+            0,
+          ) / reviews.length
+        ).toFixed(1)
+      : "0.0";
+
+  return (
+    <section className="mt-12 border-t border-[#eae7e9] pt-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-serif text-[26px] font-medium leading-tight">
+            Customer Reviews
+          </h2>
+
+          <p className="mt-2 text-[11px] text-[#888087]">
+            What customers say about {product.name}
+          </p>
+        </div>
+
+        {reviews.length > 0 && (
+          <div className="flex items-center gap-2">
+            <Star size={17} fill="#f72568" className="text-[#f72568]" />
+
+            <span className="text-[17px] font-semibold">{averageRating}</span>
+
+            <span className="text-[10px] text-[#888087]">
+              ({reviews.length} {reviews.length === 1 ? "review" : "reviews"})
+            </span>
+          </div>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="py-10 text-center text-[11px] text-[#888087]">
+          Loading reviews...
+        </div>
+      ) : error ? (
+        <p role="alert" className="py-8 text-center text-[11px] text-[#f72568]">
+          {error}
+        </p>
+      ) : reviews.length === 0 ? (
+        <div className="mt-6 rounded-2xl bg-[#fff5f8] px-5 py-10 text-center">
+          <Star
+            size={25}
+            strokeWidth={1.2}
+            className="mx-auto text-[#d7a5b6]"
+          />
+
+          <p className="mt-3 font-serif text-[18px]">No Reviews Yet</p>
+
+          <p className="mt-2 text-[11px] text-[#888087]">
+            Be the first to share your experience with this fragrance.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {reviews.map((review) => {
+            const customerName =
+              review.name ||
+              review.user?.name ||
+              review.customer_name ||
+              "Customer";
+
+            return (
+              <article
+                key={review.id}
+                className="rounded-2xl border border-[#f1e8ec] bg-white p-5"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[12px] font-semibold text-[#292329]">
+                      {customerName}
+                    </p>
+
+                    <p className="mt-1 text-[9px] text-[#888087]">
+                      {formatReviewDate(review.created_at, i18n.language)}
+                    </p>
+                  </div>
+
+                  <div
+                    className="flex items-center gap-1"
+                    aria-label={`${review.rating} out of 5 stars`}
+                  >
+                    {Array.from({ length: 5 }).map((_, index) => (
+                      <Star
+                        key={index}
+                        size={13}
+                        strokeWidth={1.5}
+                        fill={
+                          index < Number(review.rating)
+                            ? "#f72568"
+                            : "transparent"
+                        }
+                        className={
+                          index < Number(review.rating)
+                            ? "text-[#f72568]"
+                            : "text-[#d8cdd2]"
+                        }
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <p className="mt-4 text-[11px] leading-[1.8] text-[#4a424a]">
+                  {review.comment}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
 
 export default function ProductDetails() {
   const { t } = useTranslation();
@@ -20,6 +242,8 @@ export default function ProductDetails() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchProduct = async () => {
       try {
         setLoading(true);
@@ -32,20 +256,33 @@ export default function ProductDetails() {
         );
 
         if (!foundProduct) {
-          setError(t("productDetails.productNotFound"));
+          if (!cancelled) {
+            setError(t("productDetails.productNotFound"));
+          }
           return;
         }
 
-        setProduct(foundProduct);
+        if (!cancelled) {
+          setProduct(foundProduct);
+        }
       } catch (err) {
         console.error("Failed to fetch product:", err);
-        setError(t("productDetails.loadError"));
+
+        if (!cancelled) {
+          setError(t("productDetails.loadError"));
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchProduct();
+
+    return () => {
+      cancelled = true;
+    };
   }, [productId, t]);
 
   if (loading) {
@@ -77,7 +314,9 @@ export default function ProductDetails() {
 }
 
 function Details({ product: p }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  const isArabic = i18n.language?.startsWith("ar");
 
   const images = Array.isArray(p.images) ? p.images : [];
 
@@ -88,6 +327,12 @@ function Details({ product: p }) {
       if (b.purpose === "main") return 1;
       return 0;
     });
+
+  const ingredients = Array.isArray(p.ingredients)
+    ? [...p.ingredients].sort(
+        (a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0),
+      )
+    : [];
 
   const [active, setActive] = useState(0);
   const [qty, setQty] = useState(1);
@@ -101,12 +346,10 @@ function Details({ product: p }) {
   const { addToCart: addLine } = useCart();
   const navigate = useNavigate();
 
-  const price = Number(p.sale_price ?? p.original_price);
-
   const categoryLabel = typeof p.type === "string" ? p.type : "";
 
   const circleBtn =
-    "flex h-9 w-9 items-center justify-center rounded-full border border-[#eae7e9] text-[#292329]";
+    "flex h-9 w-9 items-center justify-center rounded-full border border-[#eae7e9] text-[#292329] transition-colors hover:border-[#f32970] hover:text-[#f32970]";
 
   useEffect(() => {
     if (!notice) return;
@@ -121,12 +364,12 @@ function Details({ product: p }) {
 
   const addToCart = async () => {
     setNotice("");
+    setAdded(false);
 
     const addedSuccessfully = await addLine(p.id, { qty });
 
     if (!addedSuccessfully) {
       setNotice(t("productDetails.addError"));
-      setAdded(false);
       return;
     }
 
@@ -141,6 +384,7 @@ function Details({ product: p }) {
 
   const buyNow = async () => {
     setNotice("");
+    setAdded(false);
 
     const addedSuccessfully = await addLine(p.id, { qty });
 
@@ -148,7 +392,6 @@ function Details({ product: p }) {
       navigate("/checkout");
     } else {
       setNotice(t("productDetails.addError"));
-      setAdded(false);
     }
   };
 
@@ -164,6 +407,7 @@ function Details({ product: p }) {
       } else {
         await navigator.clipboard.writeText(url);
         setNotice(t("productDetails.linkCopied"));
+        setAdded(false);
       }
     } catch {
       // Share dismissed.
@@ -202,7 +446,7 @@ function Details({ product: p }) {
           <div className="flex h-[360px] items-center justify-center md:h-[clamp(420px,42vw,620px)]">
             {gallery[active]?.path && (
               <img
-                src={gallery[active].path}
+                src={getImageUrl(gallery[active].path)}
                 alt={gallery[active].alt_text ?? p.name}
                 className="max-h-full max-w-full object-contain"
               />
@@ -224,7 +468,7 @@ function Details({ product: p }) {
                 }`}
               >
                 <img
-                  src={image.path}
+                  src={getImageUrl(image.path)}
                   alt={image.alt_text ?? p.name}
                   className="max-h-full max-w-full object-contain"
                 />
@@ -243,9 +487,11 @@ function Details({ product: p }) {
             {p.name}
           </h1>
 
-          <p className="mt-3 text-[16px] font-semibold text-[#888087]">
-            {egp(price)}
-          </p>
+          <ProductPrice
+            originalPrice={p.original_price}
+            salePrice={p.sale_price}
+            className="mt-3"
+          />
 
           <p className="mt-4 text-[12px] leading-[1.55] text-[#3a323a]">
             {p.description}
@@ -319,31 +565,79 @@ function Details({ product: p }) {
           <button
             type="button"
             onClick={addToCart}
-            className="mt-4 h-9 w-full rounded-full border border-[#eae7e9] bg-white text-[10px] font-medium"
+            className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#292329] bg-white text-[10px] font-semibold uppercase tracking-[1.5px] text-[#292329] transition-all duration-300 hover:border-[#f32970] hover:bg-[#fff7fa] hover:text-[#f32970]"
           >
+            <ShoppingBag size={15} strokeWidth={1.6} />
             {t("productDetails.addToCart")}
           </button>
 
           <button
             type="button"
             onClick={buyNow}
-            className="mt-2.5 h-9 w-full rounded-full bg-[#f32970] text-[10px] font-medium text-white"
+            className="mt-2.5 h-11 w-full rounded-full bg-[#f32970] text-[10px] font-semibold uppercase tracking-[1.5px] text-white transition-all duration-300 hover:bg-[#d91e60]"
           >
             {t("productDetails.buyNow")}
           </button>
 
-          <p
-            role="status"
-            className="mt-2 min-h-[14px] text-[10px] text-[#f32970]"
-          >
-            {notice}
+          {/* Add to Cart Feedback */}
+          {notice && (
+            <div
+              role="status"
+              aria-live="polite"
+              dir={isArabic ? "rtl" : "ltr"}
+              className={`mt-4 flex items-center gap-3 rounded-2xl border p-4 shadow-[0_5px_20px_rgba(41,35,41,0.04)] animate-[fadeIn_0.3s_ease-out] ${
+                added
+                  ? "border-[#eadde3] bg-[#fff8fa]"
+                  : "border-[#f3d5df] bg-[#fff5f8]"
+              }`}
+            >
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                  added ? "bg-[#f5e7ed]" : "bg-[#fce5ed]"
+                }`}
+              >
+                {added ? (
+                  <CheckCircle2
+                    size={21}
+                    strokeWidth={1.6}
+                    className="text-[#bd7893]"
+                  />
+                ) : (
+                  <AlertCircle
+                    size={20}
+                    strokeWidth={1.6}
+                    className="text-[#f32970]"
+                  />
+                )}
+              </div>
 
-            {added && (
-              <Link to="/cart" className="ml-2 text-[#292329] underline">
-                {t("productDetails.viewCart")}
-              </Link>
-            )}
-          </p>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold text-[#292329]">
+                  {added
+                    ? isArabic
+                      ? "تمت الإضافة إلى حقيبتك بنجاح"
+                      : "Successfully added to your bag"
+                    : isArabic
+                      ? "تعذرت إضافة المنتج"
+                      : "Unable to add this item"}
+                </p>
+
+                <p className="mt-1 text-[10px] leading-[1.7] text-[#887b83]">
+                  {notice}
+                </p>
+              </div>
+
+              {added && (
+                <Link
+                  to="/cart"
+                  className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#292329] px-3 py-2 text-[9px] font-medium text-white transition-colors hover:bg-[#f32970]"
+                >
+                  <ShoppingBag size={12} />
+                  {t("productDetails.viewCart")}
+                </Link>
+              )}
+            </div>
+          )}
 
           <hr className="my-4 border-[#eae7e9]" />
 
@@ -371,13 +665,44 @@ function Details({ product: p }) {
             </div>
           </div>
 
-          <div className="mt-3 text-[10px] leading-[1.5] text-[#3a323a]">
+          <div className="mt-3 text-[10px] leading-[1.8] text-[#3a323a]">
             {tab === "notes" && (
               <>
                 <p>
                   {t("productDetails.keyNotes")}:{" "}
                   {p.notes || t("productDetails.notAvailable")}
                 </p>
+
+                {ingredients.length > 0 && (
+                  <div className="mt-5">
+                    <h3 className="mb-3 text-[11px] font-semibold">
+                      {isArabic ? "المكونات" : "Ingredients"}
+                    </h3>
+
+                    <div className="flex flex-wrap gap-2">
+                      {ingredients.map((ingredient) => {
+                        const ingredientName = isArabic
+                          ? ingredient.name_ar ||
+                            ingredient.name ||
+                            ingredient.name_en
+                          : ingredient.name_en ||
+                            ingredient.name ||
+                            ingredient.name_ar;
+
+                        if (!ingredientName) return null;
+
+                        return (
+                          <span
+                            key={ingredient.id}
+                            className="rounded-full border border-[#eadde3] bg-[#fff8fa] px-3 py-1.5 text-[10px] text-[#4a424a]"
+                          >
+                            {ingredientName}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <p className="mt-3 text-[8px] leading-[1.5] text-[#888087]">
                   {t("productDetails.careInstructions")}
@@ -410,6 +735,9 @@ function Details({ product: p }) {
           </Link>
         </div>
       </div>
+
+      {/* Customer Reviews */}
+      <ProductReviews product={p} />
     </main>
   );
 }

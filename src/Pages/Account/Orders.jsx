@@ -38,8 +38,19 @@ function getStatusColor(status) {
   }
 }
 
+// Return the product name based on the selected app language.
+function getProductName(item, language) {
+  const isArabic = language?.startsWith("ar");
+
+  if (isArabic) {
+    return item.product_name || item.product?.name || "";
+  }
+
+  return item.product?.name || item.product_name || "";
+}
+
 function ItemsCell({ order }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const items = order.items || [];
 
   return (
@@ -51,7 +62,7 @@ function ItemsCell({ order }) {
 
       {items.map((item) => (
         <p key={item.id}>
-          {item.product_name}
+          {getProductName(item, i18n.language)}
           {item.product?.size ? ` · ${item.product.size}` : ""}
           {` · ${t("myOrders.qty")} ${item.quantity}`}
         </p>

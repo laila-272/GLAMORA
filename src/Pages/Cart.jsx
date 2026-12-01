@@ -1,13 +1,24 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
-  useCart,
   egp,
   FREE_DELIVERY_THRESHOLD,
+  useCart,
 } from "../Context/CartContext.jsx";
+
+const IMAGE_BASE_URL =
+  "https://gallant-lightyellow-raccoon-71.hostingersite.com";
+
+const getImageUrl = (path) => {
+  if (!path) return "";
+
+  if (/^https?:\/\//i.test(path)) return path;
+
+  return `${IMAGE_BASE_URL}/${path.replace(/^\/+/, "")}`;
+};
 
 export default function Cart() {
   const { t } = useTranslation();
@@ -135,8 +146,9 @@ export default function Cart() {
                     >
                       {mainImage?.path && (
                         <img
-                          src={mainImage.path}
+                          src={getImageUrl(mainImage.path)}
                           alt={mainImage.alt_text || item.product.name}
+                          loading="lazy"
                           className="max-h-full max-w-full object-contain"
                         />
                       )}
@@ -197,7 +209,7 @@ export default function Cart() {
             </ul>
 
             {/* Free delivery progress */}
-            <div className="mt-4 rounded-2xl bg-[#faf8f3] p-5">
+            {/* <div className="mt-4 rounded-2xl bg-[#faf8f3] p-5">
               <p className="text-[13px] font-semibold text-[#5b6a46]">
                 {remaining > 0
                   ? t("cartPage.freeDeliveryRemaining", {
@@ -224,7 +236,7 @@ export default function Cart() {
                 {egp(subtotal)} {t("cartPage.of")} {egp(FREE_DELIVERY_THRESHOLD)} ·{" "}
                 {t("cartPage.merchandiseSubtotal")}
               </p>
-            </div>
+            </div> */}
           </section>
 
           {/* Summary */}

@@ -1,10 +1,20 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Heart, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "../Context/AccountContext";
+import ProductPrice from "./ProductPrice.jsx";
 
-const MAX_PRICE = 2000;
+const IMAGE_BASE_URL =
+  "https://gallant-lightyellow-raccoon-71.hostingersite.com";
+
+const getImageUrl = (path) => {
+  if (!path) return "";
+
+  if (/^https?:\/\//i.test(path)) return path;
+
+  return `${IMAGE_BASE_URL}/${path.replace(/^\/+/, "")}`;
+};
 
 const getPrice = (product) =>
   Number(product.sale_price ?? product.original_price);
@@ -59,18 +69,40 @@ export default function ProductListing({
   const [brand, setBrand] = useState("");
   const [gender, setGender] = useState(initialGender);
   const [size, setSize] = useState("");
-  const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
+  const [maxPrice, setMaxPrice] = useState(0);
   const [families, setFamilies] = useState([]);
   const [sort, setSort] = useState("featured");
   const [showFilters, setShowFilters] = useState(false);
 
   const { isSaved, toggleSaved } = useAccount();
 
-  // Brands from the actual API response.
+  // Show active products only.
+  const activeItems = useMemo(
+    () => items.filter((product) => product.is_active === true),
+    [items],
+  );
+
+  // Maximum price based on active products from the API.
+  const MAX_PRICE = useMemo(() => {
+    const prices = activeItems
+      .map((product) => getPrice(product))
+      .filter((price) => Number.isFinite(price) && price >= 0);
+
+    const highestPrice = Math.max(0, ...prices);
+
+    return Math.ceil(highestPrice / 100) * 100 || 100;
+  }, [activeItems]);
+
+  // Update the price filter when API products change.
+  useEffect(() => {
+    setMaxPrice(MAX_PRICE);
+  }, [MAX_PRICE]);
+
+  // Brands from active products only.
   const brandOptions = useMemo(() => {
     const uniqueBrands = new Map();
 
-    items.forEach((product) => {
+    activeItems.forEach((product) => {
       if (product.brand) {
         uniqueBrands.set(product.brand_id, {
           value: String(product.brand_id),
@@ -80,31 +112,31 @@ export default function ProductListing({
     });
 
     return [...uniqueBrands.values()];
-  }, [items]);
+  }, [activeItems]);
 
-  // Genders from the actual API response.
+  // Genders from active products only.
   const genderOptions = useMemo(
     () =>
-      [...new Set(items.map((product) => product.type).filter(Boolean))].map(
-        (value) => ({
-          value,
-          label:
-            value.toLowerCase() === "women"
-              ? t("women")
-              : value.toLowerCase() === "men"
-                ? t("men")
-                : value.toLowerCase() === "unisex"
-                  ? t("unisex")
-                  : value,
-        }),
-      ),
-    [items, t],
+      [
+        ...new Set(activeItems.map((product) => product.type).filter(Boolean)),
+      ].map((value) => ({
+        value,
+        label:
+          value.toLowerCase() === "women"
+            ? t("women")
+            : value.toLowerCase() === "men"
+              ? t("men")
+              : value.toLowerCase() === "unisex"
+                ? t("unisex")
+                : value,
+      })),
+    [activeItems, t],
   );
 
-  // Sizes from the actual API response.
+  // Sizes from active products only.
   const sizeOptions = useMemo(() => {
     const uniqueSizes = [
-      ...new Set(items.map((product) => product.size).filter(Boolean)),
+      ...new Set(activeItems.map((product) => product.size).filter(Boolean)),
     ];
 
     return uniqueSizes
@@ -113,13 +145,13 @@ export default function ProductListing({
         value,
         label: value,
       }));
-  }, [items]);
+  }, [activeItems]);
 
-  // Families from the actual API response.
+  // Families from active products only.
   const familyOptions = useMemo(() => {
     const uniqueFamilies = new Map();
 
-    items.forEach((product) => {
+    activeItems.forEach((product) => {
       if (product.family) {
         uniqueFamilies.set(product.family.id, {
           id: product.family.id,
@@ -129,10 +161,10 @@ export default function ProductListing({
     });
 
     return [...uniqueFamilies.values()];
-  }, [items]);
+  }, [activeItems]);
 
   const shown = useMemo(() => {
-    const list = items.filter(
+    const list = activeItems.filter(
       (product) =>
         (!brand || String(product.brand_id) === brand) &&
         (!gender || product.type === gender) &&
@@ -156,7 +188,7 @@ export default function ProductListing({
     }
 
     return sorted;
-  }, [items, brand, gender, size, maxPrice, families, sort]);
+  }, [activeItems, brand, gender, size, maxPrice, families, sort]);
 
   const clear = () => {
     setBrand("");
@@ -378,7 +410,7 @@ export default function ProductListing({
                     <div className="flex h-[210px] items-end justify-center px-4 pt-10 md:h-[250px]">
                       {mainImage?.path && (
                         <img
-                          src={mainImage.path}
+                          src={getImageUrl(mainImage.path)}
                           alt={mainImage.alt_text ?? ""}
                           loading="lazy"
                           className="max-h-full max-w-full object-contain"
@@ -396,9 +428,11 @@ export default function ProductListing({
                       {product.size && ` · ${product.size}`}
                     </p>
 
-                    <p className="mt-1.5 text-[12px] font-semibold">
-                      {egp(getPrice(product))}
-                    </p>
+                    <ProductPrice
+                      originalPrice={product.original_price}
+                      salePrice={product.sale_price}
+                      className="mt-1.5"
+                    />
                   </>
                 );
 
