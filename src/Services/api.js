@@ -3,7 +3,7 @@ import axios from "axios";
 export const GUEST_TOKEN_KEY = "glamora_guest_token";
 
 const api = axios.create({
-  baseURL: "https://gallant-lightyellow-raccoon-71.hostingersite.com/api",
+  baseURL: "https://verdant-olive-crow-31.hostingersite.com/api",
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",

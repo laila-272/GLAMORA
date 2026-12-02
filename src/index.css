@@ -1,59 +1,93 @@
-/* Import fonts */
-@import url('https://fonts.googleapis.com/css2?family=Carattere&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Carattere&family=Fraunces&family=Fredericka+the+Great&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
-.font-script {
-  font-family: "Carattere", cursive;
-  font-weight: 400;
-}
-
-/* Define fonts in Tailwind */
 @theme {
+  --font-script: "Carattere", cursive;
   --font-fraunces: "Fraunces", serif;
   --font-fredericka: "Fredericka the Great", serif;
-  --font-inter: "Inter", sans-serif;
+  --font-inter: "Inter", "IBM Plex Sans Arabic", sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Inter", sans-serif;
 }
 
-/* Announcement animation */
-@keyframes announcement-scroll {
+@layer base {
+
+  html[lang="ar"],
+  [dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+}
+
+@keyframes announcement-scroll-ltr {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes announcement-scroll-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(50%, 0, 0);
   }
 }
 
 .announcement-track {
-  direction: ltr;
-  animation: announcement-scroll 20s linear infinite;
+  animation: announcement-scroll-ltr 30s linear infinite;
   will-change: transform;
+}
+
+[dir="rtl"] .announcement-track {
+  animation-name: announcement-scroll-rtl;
 }
 
 .announcement-track:hover {
   animation-play-state: paused;
 }
 
-/* Perks animation */
-@keyframes perks-scroll {
+@keyframes perks-scroll-ltr {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes perks-scroll-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(50%, 0, 0);
   }
 }
 
 .perks-track {
-  direction: ltr;
-  animation: perks-scroll 18s linear infinite;
+  animation: perks-scroll-ltr 18s linear infinite;
   will-change: transform;
 }
 
-/* Dashed border */
+[dir="rtl"] .perks-track {
+  animation-name: perks-scroll-rtl;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .announcement-track,
+  .perks-track {
+    animation: none;
+    transform: none;
+  }
+}
+
 .dashed-border {
   border: none;
   background:

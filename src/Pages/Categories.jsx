@@ -17,8 +17,7 @@ const FILTER_OPTIONS = [
   },
 ];
 
-const IMAGE_BASE_URL =
-  "https://gallant-lightyellow-raccoon-71.hostingersite.com";
+const IMAGE_BASE_URL = "https://verdant-olive-crow-31.hostingersite.com";
 
 const getImageUrl = (path) => {
   if (!path) return "";
@@ -93,7 +92,8 @@ const mapProduct = (product) => {
     id: product.id,
     name: product.name,
     sizes: product.size || product.sizes || "",
-    price: formatPrice(product.sale_price ?? product.original_price),
+    originalPrice: product.original_price,
+    salePrice: hasDiscount ? product.sale_price : null,
     badge: hasDiscount ? "Sale" : null,
     image: getImageUrl(image?.path || image?.url || ""),
     alt: image?.alt_text || product.name,

@@ -1,3 +1,4 @@
+
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Layout from "./Components/Layout.jsx";
 import { AuthProvider } from "./Context/AuthContext";
@@ -26,6 +27,7 @@ import NotFound from "./Pages/Account/NotFound";
 import Search from "./Pages/Search";
 import PaymentReview from "./Pages/PaymentReview";
 import RequireAuth from "./Components/RequireAuth.jsx";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -33,6 +35,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: "shop", element: <Shop /> },
+      { path: "genders/:genderId", element: <Shop /> },
       { path: "product/:productId", element: <ProductDetails /> },
       { path: "cart", element: <Cart /> },
       {
@@ -70,7 +73,6 @@ const router = createBrowserRouter([
   },
 ]);
 
-
 function App() {
   return (
     <SettingsProvider>
@@ -85,5 +87,5 @@ function App() {
   );
 }
 
-
 export default App;
+;

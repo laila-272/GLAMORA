@@ -2,15 +2,14 @@ import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-
+import ProductPrice from "./ProductPrice.jsx";
 import {
   egp,
   FREE_DELIVERY_THRESHOLD,
   useCart,
 } from "../Context/CartContext.jsx";
 
-const IMAGE_BASE_URL =
-  "https://gallant-lightyellow-raccoon-71.hostingersite.com";
+const IMAGE_BASE_URL = "https://verdant-olive-crow-31.hostingersite.com";
 
 const getImageUrl = (path) => {
   if (!path) return "";
@@ -167,9 +166,12 @@ export default function Cart() {
                         {t("cartPage.quantity")} {item.qty}
                       </p>
 
-                      <p className="mt-1.5 text-[12px] font-semibold">
-                        {egp(item.lineTotal)}
-                      </p>
+                      <div className="mt-1.5">
+                        <ProductPrice
+                          originalPrice={item.original_price}
+                          salePrice={item.sale_price}
+                        />
+                      </div>
 
                       <div className="mt-2 flex h-9 w-[110px] items-center justify-between rounded-full border border-[#292329] px-3">
                         <button

@@ -16,6 +16,8 @@ import note2 from "../assets/notes2.png";
 import note3 from "../assets/notes3.png";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "../Context/SettingsContext.jsx";
+import { getGenders } from "../Services/productService.js";
+import { Link } from "react-router-dom";
 const collections = [
   {
     img: womenImg,
@@ -43,13 +45,7 @@ const collections = [
   },
 ];
 
-const categories = [
-  { label: "women", img: womenImg, href: "/shop?type=women" },
-  { label: "men", img: menImg, href: "/shop?type=men" },
-  { label: "unisex", img: unisexImg, href: "/shop?type=unisex" },
-  { label: "newIn", img: newImg, href: "/shop?filter=new" },
-  { label: "giftIdeas", img: giftImg, href: "/shop?filter=gifts" },
-];
+
 
 const marquee = [
   "marqueeFreeDelivery",
@@ -111,7 +107,20 @@ function Reveal({ children, delay = 0, className = "" }) {
 export default function Home() {
   const { t, i18n } = useTranslation();
   const { settings } = useSettings();
+const [genders, setGenders] = useState([]);
 
+useEffect(() => {
+  const fetchGenders = async () => {
+    try {
+      const data = await getGenders();
+      setGenders(data);
+    } catch (error) {
+      console.error("Failed to fetch genders:", error);
+    }
+  };
+
+  fetchGenders();
+}, []);
   return (
     <main className="overflow-x-hidden text-[#2a1a1c]">
       {/* Hero */}
@@ -137,7 +146,7 @@ export default function Home() {
           style={{
             backgroundImage: `url(${
               settings?.cover_image
-                ? `https://gallant-lightyellow-raccoon-71.hostingersite.com/storage/${settings.cover_image}`
+                ? `https://verdant-olive-crow-31.hostingersite.com/storage/${settings.cover_image}`
                 : hero
             })`,
           }}
@@ -236,29 +245,29 @@ export default function Home() {
       </div> */}
 
       {/* Categories */}
+      {/* Categories */}
       <section className="bg-white px-5 py-10 sm:px-8 md:py-12">
-        <div className="mx-auto grid max-w-[1300px] grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-5">
-          {categories.map((c, idx) => (
-            <Reveal
-              key={c.label}
-              delay={idx * 90}
-              className={
-                idx === categories.length - 1 ? "col-span-2 sm:col-span-1" : ""
-              }
-            >
-              <a href={c.href} className="group flex flex-col items-center">
+        <div className="mx-auto grid max-w-[1300px] grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-3">
+          {genders.map((gender, idx) => (
+            <Reveal key={gender.id} delay={idx * 90}>
+              <Link
+                to={`/genders/${gender.id}`}
+                className="group flex flex-col items-center"
+              >
                 <div className="flex h-[160px] w-full items-center justify-center sm:h-[200px] md:h-[240px]">
                   <img
-                    src={c.img}
-                    alt={t(c.label)}
+                    src={gender.image}
+                    alt={gender.name}
                     className="bottle-hover h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </div>
 
                 <span className="mt-3 font-serif text-[15px] transition-colors duration-300 group-hover:text-[#f4256b] sm:mt-4 sm:text-[16px]">
-                  {t(c.label)}
+                  {t(gender.name.toLowerCase(), {
+                    defaultValue: gender.name,
+                  })}
                 </span>
-              </a>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -415,32 +424,35 @@ export default function Home() {
       </section>
 
       {/* Collections */}
+      {/* Collections */}
       <section className="bg-[#f8f4f0] px-5 py-12 sm:px-8 md:px-10 md:py-16">
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
-          {collections.map((c, idx) => (
-            <Reveal key={c.label} delay={idx * 130}>
-              <a
-                href={c.href}
+          {genders.map((gender, idx) => (
+            <Reveal key={gender.id} delay={idx * 130}>
+              <Link
+                to={`/genders/${gender.id}`}
                 className="group flex flex-col items-center text-center"
               >
                 <div className="flex h-[240px] w-full items-end justify-center sm:h-[270px] lg:h-[300px]">
                   <img
-                    src={c.img}
-                    alt={c.alt}
+                    src={gender.image}
+                    alt={gender.name}
                     className="bottle-hover max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </div>
 
                 <span className="font-mono-label mt-3 text-[10px] uppercase tracking-[0.08em] text-[#6d5457]">
-                  {t(c.label)}
+                  {t(gender.name.toLowerCase(), {
+                    defaultValue: gender.name,
+                  })}
                 </span>
 
                 <span className="font-script mt-1 text-[26px] leading-tight sm:text-[28px]">
-                  {t(c.title)}
+                  {t("exploreEdit")}
                 </span>
 
                 <span className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-medium underline underline-offset-4">
-                  {t(c.cta)}
+                  {t("shopNow")}
                   <span
                     className={`inline-block transition-transform duration-300 ${
                       i18n.language.startsWith("ar")
@@ -451,12 +463,11 @@ export default function Home() {
                     {i18n.language.startsWith("ar") ? "←" : "→"}
                   </span>
                 </span>
-              </a>
+              </Link>
             </Reveal>
           ))}
         </div>
       </section>
-
       <TestimonialsSection />
       <Newsletter />
     </main>

@@ -159,9 +159,9 @@ export default function TestimonialsSection() {
                   transform: `translateX(${isArabic ? "" : "-"}${currentIndex * (100 / cardsPerView)}%)`,
                 }}
               >
-                {reviews.map((review) => (
+                {reviews.map((review, index) => (
                   <li
-                    key={review.id}
+                    key={`${review.id}-${index}`}
                     style={{ width: `${100 / cardsPerView}%` }}
                     className="flex min-w-0 shrink-0 px-2 first:pl-0 last:pr-0 lg:px-3"
                   >

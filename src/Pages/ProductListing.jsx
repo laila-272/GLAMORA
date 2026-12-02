@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Heart, ChevronDown, SlidersHorizontal } from "lucide-react";
@@ -5,8 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAccount } from "../Context/AccountContext";
 import ProductPrice from "./ProductPrice.jsx";
 
-const IMAGE_BASE_URL =
-  "https://gallant-lightyellow-raccoon-71.hostingersite.com";
+const IMAGE_BASE_URL = "https://verdant-olive-crow-31.hostingersite.com";
 
 const getImageUrl = (path) => {
   if (!path) return "";
@@ -114,24 +114,28 @@ export default function ProductListing({
     return [...uniqueBrands.values()];
   }, [activeItems]);
 
-  // Genders from active products only.
-  const genderOptions = useMemo(
-    () =>
-      [
-        ...new Set(activeItems.map((product) => product.type).filter(Boolean)),
-      ].map((value) => ({
-        value,
-        label:
-          value.toLowerCase() === "women"
-            ? t("women")
-            : value.toLowerCase() === "men"
-              ? t("men")
-              : value.toLowerCase() === "unisex"
-                ? t("unisex")
-                : value,
-      })),
-    [activeItems, t],
-  );
+  // Genders from the gender field returned by the API.
+  const genderOptions = useMemo(() => {
+    const uniqueGenders = [
+      ...new Set(
+        activeItems
+          .map((product) => product.gender?.trim())
+          .filter(Boolean),
+      ),
+    ];
+
+    return uniqueGenders.map((value) => ({
+      value,
+      label:
+        value.toLowerCase() === "women"
+          ? t("women")
+          : value.toLowerCase() === "men"
+            ? t("men")
+            : value.toLowerCase() === "unisex"
+              ? t("unisex")
+              : value,
+    }));
+  }, [activeItems, t]);
 
   // Sizes from active products only.
   const sizeOptions = useMemo(() => {
@@ -167,7 +171,9 @@ export default function ProductListing({
     const list = activeItems.filter(
       (product) =>
         (!brand || String(product.brand_id) === brand) &&
-        (!gender || product.type === gender) &&
+        (!gender ||
+          product.gender?.trim().toLowerCase() ===
+            gender.trim().toLowerCase()) &&
         (!size || product.size === size) &&
         getPrice(product) <= maxPrice &&
         (!families.length || families.includes(product.family?.id)),

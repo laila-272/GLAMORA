@@ -80,7 +80,7 @@ export default function Footer() {
   const logoUrl = settings?.logo
     ? settings.logo.startsWith("http")
       ? settings.logo
-      : `https://gallant-lightyellow-raccoon-71.hostingersite.com/storage/${settings.logo}`
+      : `https://verdant-olive-crow-31.hostingersite.com/storage/${settings.logo}`
     : logo;
 
   return (

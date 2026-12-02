@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Search, User, ShoppingBag, Menu, X, ChevronDown } from "lucide-react";
@@ -6,22 +7,13 @@ import { useTranslation } from "react-i18next";
 import Logo from "../assets/logo.png";
 import { useCart } from "../Context/CartContext.jsx";
 import { useSettings } from "../Context/SettingsContext.jsx";
-
+import { getGenders } from "../Services/productService.js";
+import AnnouncementBar from './AnnouncementBar';
 const announcements = [
   { key: "freeDelivery", align: "text-left" },
   { key: "easyReturns", align: "text-center" },
   { key: "cashOnDelivery", align: "text-right" },
   { key: "cashOnDelivery", align: "text-right" },
-];
-
-const links = [
-  { label: "shopAll", to: "/shop" },
-  { label: "women", to: "/shop?type=women" },
-  { label: "men", to: "/shop?type=men" },
-  { label: "unisex", to: "/shop?type=unisex" },
-  { label: "brands", to: "/brands" },
-  { label: "ourStory", to: "/our-story" },
-  // { label: "contact", to: "/contact" },
 ];
 
 const megaColumns = [
@@ -69,6 +61,16 @@ const linkActive =
 const matches = (pathname, to) =>
   pathname === to || pathname.startsWith(`${to}/`);
 
+const getLinkLabel = (link, t) => {
+  if (link.isGender) {
+    return t(link.label.toLowerCase(), {
+      defaultValue: link.label,
+    });
+  }
+
+  return t(link.label);
+};
+
 function MegaMenu({ id }) {
   return (
     <div id={id} className="absolute inset-x-0 top-full z-40 border-t bg-white">
@@ -103,7 +105,7 @@ function MegaMenu({ id }) {
   );
 }
 
-function MobileMenu({ id, onClose, isActiveLink }) {
+function MobileMenu({ id, onClose, isActiveLink, links }) {
   const { t } = useTranslation();
   const [womenOpen, setWomenOpen] = useState(false);
   const womenId = useId();
@@ -116,7 +118,10 @@ function MobileMenu({ id, onClose, isActiveLink }) {
     >
       <ul className="px-5 py-2 text-[14px]">
         {links.map((l) => (
-          <li key={t(l.label)} className="border-line/70 last:border-0">
+          <li
+            key={l.isGender ? `gender-${l.genderId}` : l.label}
+            className="border-line/70 last:border-0"
+          >
             {l.mega ? (
               <>
                 <button
@@ -126,7 +131,7 @@ function MobileMenu({ id, onClose, isActiveLink }) {
                   onClick={() => setWomenOpen((o) => !o)}
                   className="flex w-full items-center justify-between py-3.5"
                 >
-                  {t(l.label)}
+                  {getLinkLabel(l, t)}
 
                   <ChevronDown
                     size={16}
@@ -169,14 +174,14 @@ function MobileMenu({ id, onClose, isActiveLink }) {
                 to={l.to}
                 onClick={onClose}
                 className={`block py-3.5 ${
-                  isActiveLink(l.to) ? "font-semibold text-[#f4256b]" : ""
+                  isActiveLink(l) ? "font-semibold text-[#f4256b]" : ""
                 }`}
               >
-                {t(l.label)}
+                {getLinkLabel(l, t)}
               </Link>
             ) : (
               <a href={l.href} onClick={onClose} className="block py-3.5">
-                {t(l.label)}
+                {getLinkLabel(l, t)}
               </a>
             )}
           </li>
@@ -191,42 +196,73 @@ export default function Navbar() {
 
   const [mega, setMega] = useState({ open: false, pinned: false });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [genders, setGenders] = useState([]);
 
   const rootRef = useRef(null);
   const megaId = useId();
   const mobileId = useId();
 
   const location = useLocation();
-  const { pathname, search } = location;
-
-  const params = new URLSearchParams(search);
+  const { pathname } = location;
 
   const { cartCount } = useCart();
   const { isAuthenticated, openAuth } = useAuth();
   const { settings } = useSettings();
 
   const storeLogo = settings?.logo
-    ? `https://gallant-lightyellow-raccoon-71.hostingersite.com/storage/${settings.logo}`
+    ? `https://verdant-olive-crow-31.hostingersite.com/storage/${settings.logo}`
     : Logo;
 
   const storeName = settings?.name || "GLAMORA";
 
   const currentLanguage = i18n.language;
 
-  const isActiveLink = (to) => {
-    if (to === "/shop") {
-      return pathname === "/shop" && !params.has("type");
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchGenders = async () => {
+      try {
+        const data = await getGenders();
+
+        if (isMounted) {
+          setGenders(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch genders:", error);
+      }
+    };
+
+    fetchGenders();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const links = [
+    { label: "shopAll", to: "/shop" },
+
+    ...genders.map((gender) => ({
+      label: gender.name,
+      genderId: gender.id,
+      isGender: true,
+      to: `/genders/${gender.id}`,
+    })),
+
+    { label: "brands", to: "/brands" },
+    { label: "ourStory", to: "/our-story" },
+  ];
+
+  const isActiveLink = (link) => {
+    if (link.to === "/shop") {
+      return pathname === "/shop";
     }
 
-    if (to.startsWith("/shop?")) {
-      const linkParams = new URLSearchParams(to.split("?")[1]);
-
-      return (
-        pathname === "/shop" && params.get("type") === linkParams.get("type")
-      );
+    if (link.isGender) {
+      return pathname === `/genders/${link.genderId}`;
     }
 
-    return matches(pathname, to);
+    return matches(pathname, link.to);
   };
 
   const closeAll = useCallback(() => {
@@ -267,7 +303,7 @@ export default function Navbar() {
 
   useEffect(() => {
     closeAll();
-  }, [pathname, search, closeAll]);
+  }, [pathname, closeAll]);
 
   const hoverOpen = () =>
     setMega((m) => (m.open ? m : { open: true, pinned: false }));
@@ -285,7 +321,7 @@ export default function Navbar() {
   return (
     <header ref={rootRef} id="top" className="sticky top-0 z-50">
       {/* Announcement bar */}
-      <div dir="ltr" className="overflow-hidden bg-[#1D1D1B] text-white">
+      {/* <div dir="ltr" className="overflow-hidden bg-[#1D1D1B] text-white">
         <div className="announcement-track flex h-8 w-max items-center">
           {[0, 1].map((group) => (
             <ul key={group} className="flex shrink-0 items-center">
@@ -300,8 +336,8 @@ export default function Navbar() {
             </ul>
           ))}
         </div>
-      </div>
-
+      </div> */}
+<AnnouncementBar/>
       {/* Main bar + mega menu */}
       <div className="relative" onMouseLeave={hoverClose}>
         <div className="border-line bg-white">
@@ -327,7 +363,7 @@ export default function Navbar() {
                 <ul className="flex items-center gap-3.5 lg:gap-7">
                   {links.map((l) => (
                     <li
-                      key={t(l.label)}
+                      key={l.isGender ? `gender-${l.genderId}` : l.label}
                       onMouseEnter={
                         l.mega
                           ? hoverOpen
@@ -345,20 +381,20 @@ export default function Navbar() {
                             mega.open ? "text-terracotta" : ""
                           }`}
                         >
-                          {t(l.label)}
+                          {getLinkLabel(l, t)}
                         </button>
                       ) : l.to ? (
                         <Link
                           to={l.to}
                           className={`${
-                            isActiveLink(l.to) ? linkActive : linkBase
+                            isActiveLink(l) ? linkActive : linkBase
                           } block py-5`}
                         >
-                          {t(l.label)}
+                          {getLinkLabel(l, t)}
                         </Link>
                       ) : (
                         <a href={l.href} className={`${linkBase} block py-5`}>
-                          {t(l.label)}
+                          {getLinkLabel(l, t)}
                         </a>
                       )}
                     </li>
@@ -438,6 +474,7 @@ export default function Navbar() {
             id={mobileId}
             onClose={closeAll}
             isActiveLink={isActiveLink}
+            links={links}
           />
         )}
       </div>

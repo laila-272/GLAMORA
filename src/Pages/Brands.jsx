@@ -5,8 +5,7 @@ import { getBrands } from "../Services/brandService.js";
 import { getProducts } from "../Services/productService.js";
 import "../index.css";
 
-const IMAGE_BASE_URL =
-  "https://gallant-lightyellow-raccoon-71.hostingersite.com";
+const IMAGE_BASE_URL = "https://verdant-olive-crow-31.hostingersite.com";
 
 const getImageUrl = (path) => {
   if (!path) return "";
