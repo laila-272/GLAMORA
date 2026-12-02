@@ -321,11 +321,15 @@ export default function AuthModal() {
                   ) : (
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
-                      onError={handleGoogleError}
+                      onError={() => {
+                        setError(t("authModal.errors.googleFailed"));
+                        setBusy(null);
+                      }}
                       theme="outline"
                       size="large"
                       shape="rectangular"
                       text="continue_with"
+                      use_fedcm_for_button={true}
                       containerProps={{
                         className: "w-full flex justify-center",
                       }}
