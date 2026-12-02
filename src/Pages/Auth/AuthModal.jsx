@@ -2,6 +2,7 @@ import { GoogleLogin } from "@react-oauth/google";
 import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../Context/AuthContext.jsx";
+import { useSettings } from "../../Context/SettingsContext.jsx";
 import { useTranslation } from "react-i18next";
 import {
   CODE_LENGTH,
@@ -11,11 +12,9 @@ import {
   verifyEmailCode,
 } from "../../Services/AuthService.js";
 
-import code from "../../assets/code.png";
-import signin from "../../assets/signin.png";
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RESEND_SECONDS = 600;
+const STORAGE_URL = "https://verdant-olive-crow-31.hostingersite.com/storage/";
 
 const input =
   "h-11 w-full rounded-xl border border-[#e4dfe2] bg-white px-4 text-[12px] text-[#292329] outline-none placeholder:text-[#a9a2a8] focus:border-[#f72568]";
@@ -27,30 +26,38 @@ const social =
   "flex h-10 items-center justify-center gap-2 rounded-xl border border-[#e4dfe2] bg-white text-[11px] font-medium disabled:opacity-60";
 
 function PromoPanel({ step }) {
-  const { t } = useTranslation();
-  const isVerify = step === "verify";
+  const { settings } = useSettings();
 
-  const src = isVerify ? code : signin;
-  const alt = isVerify
-    ? t("authModal.promo.verifyAlt")
-    : t("authModal.promo.signinAlt");
+  const sectionKey = step === "verify" ? "otp_2" : "login_2";
+
+  const section = settings?.story_sections?.find(
+    (item) => item.key === sectionKey,
+  );
+
+  const imageUrl = section?.image
+    ? section.image.startsWith("http")
+      ? section.image
+      : `${STORAGE_URL}${section.image}`
+    : null;
 
   return (
     <aside className="hidden flex-col rounded-2xl bg-[#fff5f8] px-8 py-7 md:flex">
       <div className="flex h-[210px] items-center justify-center">
-        <img
-          src={src}
-          alt={alt}
-          className="max-h-full max-w-full object-contain"
-        />
+        {imageUrl && (
+          <img
+            src={imageUrl}
+            alt={section?.title || ""}
+            className="max-h-full max-w-full object-contain"
+          />
+        )}
       </div>
 
       <p className="mt-4 font-script text-[24px] leading-tight">
-        {t("authModal.promo.title")}
+        {section?.title}
       </p>
 
       <p className="mt-4 text-[13px] leading-[1.55] text-[#292329]">
-        {t("authModal.promo.description")}
+        {section?.description}
       </p>
     </aside>
   );

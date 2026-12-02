@@ -62,13 +62,13 @@ export default function Footer() {
     };
   }, []);
 
-const shopColumn = {
-  title: "footerShop",
-  links: genders.map((gender) => ({
-    label: gender.name,
-    href: `/genders/${gender.id}`,
-  })),
-};
+  const shopColumn = {
+    title: "footerShop",
+    links: genders.map((gender) => ({
+      label: gender.name,
+      href: `/genders/${gender.id}`,
+    })),
+  };
 
   const columns = [shopColumn, ...footerColumns];
 

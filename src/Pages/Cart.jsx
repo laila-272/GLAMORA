@@ -273,7 +273,7 @@ export default function Cart() {
             </div>
 
             {/* Promo code */}
-            <div className="mt-6">
+            {/* <div className="mt-6">
               <label htmlFor="promo" className="text-[11px] font-medium">
                 {t("cartPage.promoCode")}
               </label>
@@ -328,7 +328,7 @@ export default function Cart() {
                   </button>
                 )}
               </p>
-            </div>
+            </div> */}
 
             <button
               type="button"
