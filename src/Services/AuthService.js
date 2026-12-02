@@ -1,7 +1,7 @@
 import api, { getAuthHeaders } from "./api.js";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
-
+console.log("Google Client ID:", import.meta.env.VITE_GOOGLE_CLIENT_ID);
 export const CODE_LENGTH = 6;
 
 function formatApiError(error) {
