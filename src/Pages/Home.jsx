@@ -1,58 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import "../Styles/Home.css";
 import hero from "../assets/e/hero.png";
 import Categories from "./Categories.jsx";
 import TestimonialsSection from "./Testimonial.jsx";
 import Newsletter from "../Components/Newsletter.jsx";
-import womenImg from "../assets/e/01/women.png";
-import menImg from "../assets/e/01/men.png";
-import unisexImg from "../assets/e/01/uni.png";
-import newImg from "../assets/e/01/new.png";
-import giftImg from "../assets/e/01/gift.png";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "../Context/SettingsContext.jsx";
-import { getGenders } from "../Services/productService.js";
+import { getGenders, getBrands } from "../Services/productService.js";
 import { Link } from "react-router-dom";
-const collections = [
-  {
-    img: womenImg,
-    alt: "Jo Malone English Pear & Freesia",
-    label: "collection1Label",
-    title: "collection1Title",
-    cta: "collection1Cta",
-    href: "/shop?type=women",
-  },
-  {
-    img: menImg,
-    alt: "Dior Sauvage Eau de Parfum",
-    label: "collection2Label",
-    title: "collection2Title",
-    cta: "collection2Cta",
-    href: "/shop?type=men",
-  },
-  {
-    img: giftImg,
-    alt: "Chanel Chance Eau Tendre",
-    label: "collection3Label",
-    title: "collection3Title",
-    cta: "collection3Cta",
-    href: "/shop?filter=gifts",
-  },
-];
-
-const marquee = [
-  "marqueeFreeDelivery",
-  "marqueeFreeDelivery",
-  "marqueePerfumes",
-  "marqueeEasyReturns",
-  "marqueeExamplePrices",
-];
 
 const STORAGE_BASE_URL =
   "https://verdant-olive-crow-31.hostingersite.com/storage/";
 
-const getStorageImage = (path) => (path ? `${STORAGE_BASE_URL}${path}` : "");
+const getStorageImage = (path) => {
+  if (!path) return "";
+  return path.startsWith("http") ? path : `${STORAGE_BASE_URL}${path}`;
+};
 
 // Reusable Scroll Reveal Component
 function Reveal({ children, delay = 0, className = "" }) {
@@ -91,28 +55,72 @@ function Reveal({ children, delay = 0, className = "" }) {
 export default function Home() {
   const { t, i18n } = useTranslation();
   const { settings } = useSettings();
+
   const storySections = settings?.story_sections || [];
+
   const notesSection = storySections.find(
     (section) => section.type === "notes",
   );
+
   const darkSection = storySections.find((section) => section.type === "dark");
+
   const notesItems = Array.isArray(notesSection?.items)
     ? notesSection.items
     : [];
+
   const [genders, setGenders] = useState([]);
+  const [brands, setBrands] = useState([]);
+
+  const brandsSliderRef = useRef(null);
+  const brandCardRefs = useRef([]);
+  const [brandIndex, setBrandIndex] = useState(0);
 
   useEffect(() => {
-    const fetchGenders = async () => {
+    const fetchHomeData = async () => {
       try {
-        const data = await getGenders();
-        setGenders(data);
+        const gendersData = await getGenders();
+        setGenders(gendersData);
       } catch (error) {
         console.error("Failed to fetch genders:", error);
       }
+
+      try {
+        const brandsData = await getBrands();
+        setBrands(brandsData);
+      } catch (error) {
+        console.error("Failed to fetch brands:", error);
+      }
     };
 
-    fetchGenders();
+    fetchHomeData();
   }, []);
+
+  const scrollToBrand = (index) => {
+    const card = brandCardRefs.current[index];
+
+    if (!card) return;
+
+    card.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "start",
+    });
+
+    setBrandIndex(index);
+  };
+
+  const handleNextBrand = () => {
+    if (brandIndex < brands.length - 1) {
+      scrollToBrand(brandIndex + 1);
+    }
+  };
+
+  const handlePreviousBrand = () => {
+    if (brandIndex > 0) {
+      scrollToBrand(brandIndex - 1);
+    }
+  };
+
   return (
     <main className="overflow-x-hidden text-[#2a1a1c]">
       {/* Hero */}
@@ -128,13 +136,13 @@ export default function Home() {
         {/* Animated Background Layer */}
         <div
           className={`
-  animate-hero-bg
-  ${i18n.language.startsWith("ar") ? "hero-bg-ar" : ""}
-  absolute inset-0 -z-10 bg-cover bg-[position:right_center]
-  after:pointer-events-none after:absolute after:inset-0
-  after:bg-[linear-gradient(90deg,rgba(255,255,255,0.9)_0%,rgba(255,255,255,0.55)_40%,rgba(0,0,0,0.4)_100%)]
-  md:bg-center md:after:content-none
-`}
+            animate-hero-bg
+            ${i18n.language.startsWith("ar") ? "hero-bg-ar" : ""}
+            absolute inset-0 -z-10 bg-cover bg-[position:right_center]
+            after:pointer-events-none after:absolute after:inset-0
+            after:bg-[linear-gradient(90deg,rgba(255,255,255,0.9)_0%,rgba(255,255,255,0.55)_40%,rgba(0,0,0,0.4)_100%)]
+            md:bg-center md:after:content-none
+          `}
           style={{
             backgroundImage: `url(${
               settings?.cover_image
@@ -217,31 +225,15 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Marquee */}
-      {/* <div className="flex h-9 items-center overflow-hidden bg-[#f59ac0] sm:h-10">
-        <div className="marquee-track flex shrink-0 whitespace-nowrap text-[10px] font-medium uppercase tracking-wider sm:text-[11px]">
-          {[0, 1].map((k) => (
-            <div
-              key={k}
-              className="flex shrink-0 items-center"
-              aria-hidden={k === 1}
-            >
-              {marquee.map((m, i) => (
-                <span key={i} className="px-8 sm:px-12 md:px-16">
-                  {t(m)}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div> */}
-
-      {/* Categories */}
       {/* Categories */}
       <section className="bg-white px-5 py-10 sm:px-8 md:py-12">
-        <div className="mx-auto grid max-w-[1300px] grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-3">
+        <div className="mx-auto flex max-w-[1300px] flex-wrap justify-center gap-x-4 gap-y-8">
           {genders.map((gender, idx) => (
-            <Reveal key={gender.id} delay={idx * 90}>
+            <Reveal
+              key={gender.id}
+              delay={idx * 90}
+              className="w-[calc((100%-16px)/2)] sm:w-[calc((100%-48px)/3)] md:w-[calc((100%-64px)/3)]"
+            >
               <Link
                 to={`/genders/${gender.id}`}
                 className="group flex flex-col items-center"
@@ -418,51 +410,149 @@ export default function Home() {
         </section>
       )}
 
-      {/* Collections */}
-      {/* Collections */}
+      {/* Our Brands Slider */}
+
+      {/* Our Brands Slider */}
       <section className="bg-[#f8f4f0] px-5 py-12 sm:px-8 md:px-10 md:py-16">
-        <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
-          {genders.map((gender, idx) => (
-            <Reveal key={gender.id} delay={idx * 130}>
-              <Link
-                to={`/genders/${gender.id}`}
-                className="group flex flex-col items-center text-center"
-              >
-                <div className="flex h-[240px] w-full items-end justify-center sm:h-[270px] lg:h-[300px]">
-                  <img
-                    src={gender.image}
-                    alt={gender.name}
-                    className="bottle-hover max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                </div>
+        <div className="mx-auto max-w-[1180px]">
+          {/* Section Header */}
+          <div className="mb-8 flex items-center justify-between sm:mb-10">
+            <h2 className="font-script text-[38px] leading-tight sm:text-[46px]">
+              {t("ourBrands", { defaultValue: "Our Brands" })}
+            </h2>
 
-                <span className="font-mono-label mt-3 text-[10px] uppercase tracking-[0.08em] text-[#6d5457]">
-                  {t(gender.name.toLowerCase(), {
-                    defaultValue: gender.name,
-                  })}
-                </span>
+            <Link
+              to="/brands"
+              className="group inline-flex items-center gap-2 text-[12px] font-medium underline underline-offset-4 transition-colors hover:text-[#f4256b] sm:text-[13px]"
+            >
+              {t("viewAll", { defaultValue: "View All" })}
+              <ArrowRight
+                size={15}
+                className={`transition-transform duration-300 group-hover:translate-x-1 ${
+                  i18n.language.startsWith("ar") ? "rotate-180" : ""
+                }`}
+              />
+            </Link>
+          </div>
 
-                <span className="font-script mt-1 text-[26px] leading-tight sm:text-[28px]">
-                  {t("exploreEdit")}
-                </span>
+          {/* Slider */}
+          <div className="relative">
+            <div
+              ref={brandsSliderRef}
+              className="
+                flex snap-x snap-mandatory gap-4 overflow-y-hidden  overflow-x-auto scroll-smooth
+                
+                sm:gap-6
+              "
+              style={{
+                scrollbarWidth: "none",
+                msOverflowStyle: "none",
+              }}
+            >
+              {brands.map((brand, idx) => {
+                const activeImages = Array.isArray(brand.images)
+                  ? brand.images.filter((image) => image.is_active)
+                  : [];
 
-                <span className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-medium underline underline-offset-4">
-                  {t("shopNow")}
-                  <span
-                    className={`inline-block transition-transform duration-300 ${
-                      i18n.language.startsWith("ar")
-                        ? "group-hover:-translate-x-1"
-                        : "group-hover:translate-x-1"
-                    }`}
+                const brandImage =
+                  activeImages.find((image) => image.purpose === "cover") ||
+                  activeImages.find((image) => image.purpose === "main");
+
+                return (
+                  <div
+                    key={brand.id}
+                    ref={(element) => {
+                      brandCardRefs.current[idx] = element;
+                    }}
+                    className="
+                      w-[calc((100%-16px)/2)] shrink-0 snap-start
+                      sm:w-[calc((100%-48px)/3)]
+                      md:w-[calc((100%-72px)/4)]
+                    "
                   >
-                    {i18n.language.startsWith("ar") ? "←" : "→"}
-                  </span>
+                    <Reveal delay={idx * 50} className="h-full">
+                      <Link
+                        to={`/brands/${brand.id}`}
+                        className="group flex flex-col items-center text-center"
+                      >
+                        <div className="flex h-[100px] w-full items-center justify-center overflow-hidden sm:h-[120px] md:h-[135px]">
+                          {brandImage && (
+                            <img
+                              src={brandImage.url}
+                              alt={brandImage.alt_text || brand.name}
+                              loading="lazy"
+                              className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
+                            />
+                          )}
+                        </div>
+
+                        <span className="mt-2 font-serif text-[13px] transition-colors duration-300 group-hover:text-[#f4256b] sm:text-[15px]">
+                          {brand.name}
+                        </span>
+
+                        <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium underline underline-offset-4 sm:text-[11px]">
+                          {t("shopNow")}
+                          <span
+                            className={`inline-block transition-transform duration-300 ${
+                              i18n.language.startsWith("ar")
+                                ? "group-hover:-translate-x-1"
+                                : "group-hover:translate-x-1"
+                            }`}
+                          >
+                            {i18n.language.startsWith("ar") ? "←" : "→"}
+                          </span>
+                        </span>
+                      </Link>
+                    </Reveal>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Slider Controls */}
+            {/* {brands.length > 0 && (
+              <div className="mt-7 flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={handlePreviousBrand}
+                  disabled={brandIndex === 0}
+                  aria-label="Previous brands"
+                  className="
+                    flex h-9 w-9 items-center justify-center rounded-full
+                    border border-[#d8c8c3] text-[#2a1a1c]
+                    transition-all duration-300
+                    hover:border-[#f4256b] hover:bg-[#f4256b] hover:text-white
+                    disabled:cursor-not-allowed disabled:opacity-30
+                  "
+                >
+                  <ChevronLeft size={18} />
+                </button>
+
+                <span className="min-w-[45px] text-center text-[11px] tabular-nums text-[#6d5457]">
+                  {brandIndex + 1} / {brands.length}
                 </span>
-              </Link>
-            </Reveal>
-          ))}
+
+                <button
+                  type="button"
+                  onClick={handleNextBrand}
+                  disabled={brandIndex >= brands.length - 1}
+                  aria-label="Next brands"
+                  className="
+                    flex h-9 w-9 items-center justify-center rounded-full
+                    border border-[#d8c8c3] text-[#2a1a1c]
+                    transition-all duration-300
+                    hover:border-[#f4256b] hover:bg-[#f4256b] hover:text-white
+                    disabled:cursor-not-allowed disabled:opacity-30
+                  "
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            )} */}
+          </div>
         </div>
       </section>
+
       <TestimonialsSection />
       <Newsletter />
     </main>

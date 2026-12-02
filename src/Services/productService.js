@@ -31,7 +31,15 @@ export const getGenders = async () => {
 
   return data;
 };
+export const getBrands = async () => {
+  const { data } = await api.get("/brands");
 
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid brands response");
+  }
+
+  return data;
+};
 export const getProductsByGender = async (genderId) => {
   const { data } = await api.get(`/genders/${genderId}/products`);
 
