@@ -9,46 +9,41 @@ import { useCart } from "../Context/CartContext.jsx";
 import { useSettings } from "../Context/SettingsContext.jsx";
 import { getGenders } from "../Services/productService.js";
 import AnnouncementBar from './AnnouncementBar';
-const announcements = [
-  { key: "freeDelivery", align: "text-left" },
-  { key: "easyReturns", align: "text-center" },
-  { key: "cashOnDelivery", align: "text-right" },
-  { key: "cashOnDelivery", align: "text-right" },
-];
 
-const megaColumns = [
-  {
-    title: "Clothing",
-    items: [
-      { label: "All women", href: "#women" },
-      { label: "Tops & T-shirts", href: "#women-tops" },
-      { label: "Shirts & Blouses", href: "#women-shirts" },
-      { label: "Dresses", href: "#women-dresses" },
-      { label: "Skirts", href: "#women-skirts" },
-      { label: "Trousers & Shorts", href: "#women-trousers" },
-      { label: "Knitwear", href: "#women-knitwear" },
-      { label: "Outerwear", href: "#women-outerwear" },
-    ],
-  },
-  {
-    title: "By fabric",
-    items: [
-      { label: "Cotton", href: "#fabric-cotton" },
-      { label: "Linen", href: "#fabric-linen" },
-      { label: "Organic cotton", href: "#fabric-organic-cotton" },
-      { label: "Knit", href: "#fabric-knit" },
-    ],
-  },
-  {
-    title: "Featured",
-    items: [
-      { label: "New arrivals", href: "#new", accent: true },
-      { label: "Everyday basics", href: "#basics" },
-      { label: "The soft structure edit", href: "#soft-structure" },
-      { label: "The linen edit", href: "#the-linen-edit" },
-    ],
-  },
-];
+
+// const megaColumns = [
+//   {
+//     title: "Clothing",
+//     items: [
+//       { label: "All women", href: "#women" },
+//       { label: "Tops & T-shirts", href: "#women-tops" },
+//       { label: "Shirts & Blouses", href: "#women-shirts" },
+//       { label: "Dresses", href: "#women-dresses" },
+//       { label: "Skirts", href: "#women-skirts" },
+//       { label: "Trousers & Shorts", href: "#women-trousers" },
+//       { label: "Knitwear", href: "#women-knitwear" },
+//       { label: "Outerwear", href: "#women-outerwear" },
+//     ],
+//   },
+//   {
+//     title: "By fabric",
+//     items: [
+//       { label: "Cotton", href: "#fabric-cotton" },
+//       { label: "Linen", href: "#fabric-linen" },
+//       { label: "Organic cotton", href: "#fabric-organic-cotton" },
+//       { label: "Knit", href: "#fabric-knit" },
+//     ],
+//   },
+//   {
+//     title: "Featured",
+//     items: [
+//       { label: "New arrivals", href: "#new", accent: true },
+//       { label: "Everyday basics", href: "#basics" },
+//       { label: "The soft structure edit", href: "#soft-structure" },
+//       { label: "The linen edit", href: "#the-linen-edit" },
+//     ],
+//   },
+// ];
 
 const iconButton = "p-1.5 text-ink hover:text-terracotta";
 
@@ -71,39 +66,39 @@ const getLinkLabel = (link, t) => {
   return t(link.label);
 };
 
-function MegaMenu({ id }) {
-  return (
-    <div id={id} className="absolute inset-x-0 top-full z-40 border-t bg-white">
-      <div className="mx-auto grid max-w-[1440px] grid-cols-3 gap-8 px-8 pb-10 pt-8 lg:grid-cols-[repeat(3,minmax(0,220px))] lg:gap-20 lg:px-[6.3%]">
-        {megaColumns.map((col) => (
-          <section key={col.title} aria-labelledby={`${id}-${col.title}`}>
-            <h3
-              id={`${id}-${col.title}`}
-              className="mb-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#625E57]"
-            >
-              {col.title}
-            </h3>
+// function MegaMenu({ id }) {
+//   return (
+//     <div id={id} className="absolute inset-x-0 top-full z-40 border-t bg-white">
+//       <div className="mx-auto grid max-w-[1440px] grid-cols-3 gap-8 px-8 pb-10 pt-8 lg:grid-cols-[repeat(3,minmax(0,220px))] lg:gap-20 lg:px-[6.3%]">
+//         {megaColumns.map((col) => (
+//           <section key={col.title} aria-labelledby={`${id}-${col.title}`}>
+//             <h3
+//               id={`${id}-${col.title}`}
+//               className="mb-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#625E57]"
+//             >
+//               {col.title}
+//             </h3>
 
-            <ul className="space-y-3">
-              {col.items.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href={item.href}
-                    className={`text-[13px] font-medium transition-colors hover:text-[#C65A3A] ${
-                      item.accent ? "text-terracotta" : "text-ink"
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </div>
-  );
-}
+//             <ul className="space-y-3">
+//               {col.items.map((item) => (
+//                 <li key={item.label}>
+//                   <a
+//                     href={item.href}
+//                     className={`text-[13px] font-medium transition-colors hover:text-[#C65A3A] ${
+//                       item.accent ? "text-terracotta" : "text-ink"
+//                     }`}
+//                   >
+//                     {item.label}
+//                   </a>
+//                 </li>
+//               ))}
+//             </ul>
+//           </section>
+//         ))}
+//       </div>
+//     </div>
+//   );
+// }
 
 function MobileMenu({ id, onClose, isActiveLink, links }) {
   const { t } = useTranslation();
@@ -141,7 +136,7 @@ function MobileMenu({ id, onClose, isActiveLink, links }) {
                   />
                 </button>
 
-                {womenOpen && (
+                {/* {womenOpen && (
                   <div id={womenId} className="pb-4">
                     {megaColumns.map((col) => (
                       <div key={col.title} className="mt-3 first:mt-0">
@@ -167,7 +162,7 @@ function MobileMenu({ id, onClose, isActiveLink, links }) {
                       </div>
                     ))}
                   </div>
-                )}
+                )} */}
               </>
             ) : l.to ? (
               <Link

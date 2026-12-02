@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSettings } from "../Context/SettingsContext";
 
 export default function Newsletter() {
   const { t } = useTranslation();
+  const { settings } = useSettings();
   const [email, setEmail] = useState("");
+
+  const newsletterSection = settings?.story_sections?.find(
+    (section) => section.key === "footer_2",
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -19,11 +25,11 @@ export default function Newsletter() {
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-2 lg:items-end lg:gap-10">
         <div>
           <h2 className="font-script text-[32px] leading-tight sm:text-4xl lg:text-5xl">
-            {t("newsletterTitle")}
+            {newsletterSection?.title || t("newsletterTitle")}
           </h2>
 
           <p className="mt-3 max-w-md text-xs leading-6 text-[#77716D] sm:text-sm lg:text-[#D0CDCA]">
-            {t("newsletterDescription")}
+            {newsletterSection?.description || t("newsletterDescription")}
           </p>
         </div>
 
@@ -48,7 +54,7 @@ export default function Newsletter() {
 
             <button
               type="submit"
-              className="h-11 w-full shrink-0 rounded-lg bg-[#F12D6F] px-7 text-xs font-medium text-white transition-colors  focus:outline-none focus:ring-2 focus:ring-[#C95738] sm:w-auto sm:rounded-full sm:text-sm"
+              className="h-11 w-full shrink-0 rounded-lg bg-[#F12D6F] px-7 text-xs font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-[#C95738] sm:w-auto sm:rounded-full sm:text-sm"
             >
               {t("newsletterButton")}
             </button>

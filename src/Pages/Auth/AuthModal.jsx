@@ -213,44 +213,27 @@ export default function AuthModal() {
   };
 
   // Google sign-in success
- const handleGoogleSuccess = async (credentialResponse) => {
-   console.log("STEP 1: Google callback fired");
+  const handleGoogleSuccess = async (credentialResponse) => {
+    reset();
 
-   reset();
+    const idToken = credentialResponse?.credential;
 
-   const idToken = credentialResponse?.credential;
+    if (!idToken) {
+      setError(t("authModal.errors.googleToken"));
+      return;
+    }
 
-   if (!idToken) {
-     console.error("STEP 2: Missing Google credential");
-     setError(t("authModal.errors.googleToken"));
-     return;
-   }
+    setBusy("google");
 
-   console.log("STEP 2: Google credential received");
-
-   setBusy("google");
-
-   try {
-     console.log("STEP 3: Sending request to Laravel");
-
-     const result = await signInWithGoogle(idToken);
-
-     console.log("STEP 4: Laravel response received", {
-       hasToken: Boolean(result?.token),
-       hasUser: Boolean(result?.user),
-       isNewUser: result?.isNewUser,
-     });
-
-     login(result);
-
-     console.log("STEP 5: Login completed");
-   } catch (error) {
-     console.error("GOOGLE LOGIN ERROR:", error);
-     setError(error.message);
-   } finally {
-     setBusy(null);
-   }
- };
+    try {
+      const result = await signInWithGoogle(idToken);
+      login(result);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(null);
+    }
+  };
 
   // Google sign-in failure
   const handleGoogleError = () => {
@@ -338,15 +321,11 @@ export default function AuthModal() {
                   ) : (
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
-                      onError={() => {
-                        setError(t("authModal.errors.googleFailed"));
-                        setBusy(null);
-                      }}
+                      onError={handleGoogleError}
                       theme="outline"
                       size="large"
                       shape="rectangular"
                       text="continue_with"
-                      use_fedcm_for_button={true}
                       containerProps={{
                         className: "w-full flex justify-center",
                       }}

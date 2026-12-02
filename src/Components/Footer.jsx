@@ -1,39 +1,80 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Mail, Phone, MessageCircle, Globe, ChevronDown } from "lucide-react";
 import { FaFacebookF, FaInstagram } from "react-icons/fa";
 import { useSettings } from "../Context/SettingsContext.jsx";
+import { getGenders } from "../Services/productService.js";
 import logo from "../assets/logo.png";
 
-const columns = [
-  {
-    title: "footerShop",
-    links: [
-      { label: "footerWomen", href: "/shop?type=women" },
-      { label: "footerMen", href: "/shop?type=men" },
-      { label: "footerNewArrivals", href: "/shop" },
-    ],
-  },
+const footerColumns = [
   {
     title: "footerHelp",
     links: [
-      { label: "footerYourBag", href: "/cart" },
-      { label: "footerDeliveryReturns", href: "/delivery-returns" },
+      { label: "footerYourBag", href: "/cart", translated: true },
+      {
+        label: "footerDeliveryReturns",
+        href: "/delivery-returns",
+        translated: true,
+      },
     ],
   },
   {
     title: "footerBrand",
     links: [
-      { label: "footerOurStory", href: "/our-story" },
-      { label: "footerContact", href: "/contact" },
+      { label: "footerOurStory", href: "/our-story", translated: true },
+      { label: "footerContact", href: "/contact", translated: true },
     ],
   },
 ];
 
+const genderTranslationKeys = {
+  women: "footerWomen",
+  men: "footerMen",
+  unisex: "unisex",
+};
+
 export default function Footer() {
   const { t } = useTranslation();
   const { settings } = useSettings();
+
   const [openColumn, setOpenColumn] = useState(null);
+  const [genders, setGenders] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchGenders = async () => {
+      try {
+        const data = await getGenders();
+
+        if (isMounted && Array.isArray(data)) {
+          setGenders(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch footer genders:", error);
+      }
+    };
+
+    fetchGenders();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+const shopColumn = {
+  title: "footerShop",
+  links: genders.map((gender) => ({
+    label: gender.name,
+    href: `/genders/${gender.id}`,
+  })),
+};
+
+  const columns = [shopColumn, ...footerColumns];
+
+  const footerSection = settings?.story_sections?.find(
+    (section) => section.key === "footer_3",
+  );
 
   const actionLinks = [
     settings?.instagram && {
@@ -103,11 +144,11 @@ export default function Footer() {
             </a>
 
             <h3 className="mt-4 text-lg font-medium leading-snug sm:mt-5 sm:text-xl lg:text-2xl">
-              {t("footerTagline")}
+              {footerSection?.title || t("footerTagline")}
             </h3>
 
             <p className="mt-3 max-w-md text-xs leading-6 text-[#BDB9B5] sm:text-sm">
-              {t("footerDescription")}
+              {footerSection?.description || t("footerDescription")}
             </p>
 
             {/* Contact & Social Icons */}
@@ -173,7 +214,9 @@ export default function Footer() {
                     {column.links.map((link) => (
                       <li key={link.label}>
                         <a href={link.href} className={footerNavLinkClass}>
-                          <span>{t(link.label)}</span>
+                          <span>
+                            {link.translated ? t(link.label) : link.label}
+                          </span>
                         </a>
                       </li>
                     ))}

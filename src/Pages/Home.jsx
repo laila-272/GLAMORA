@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import "../Styles/Home.css";
 import hero from "../assets/e/hero.png";
-import sign from "../assets/e/sign.png";
 import Categories from "./Categories.jsx";
 import TestimonialsSection from "./Testimonial.jsx";
 import Newsletter from "../Components/Newsletter.jsx";
@@ -11,9 +10,6 @@ import menImg from "../assets/e/01/men.png";
 import unisexImg from "../assets/e/01/uni.png";
 import newImg from "../assets/e/01/new.png";
 import giftImg from "../assets/e/01/gift.png";
-import note1 from "../assets/notes1.png";
-import note2 from "../assets/notes2.png";
-import note3 from "../assets/notes3.png";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "../Context/SettingsContext.jsx";
 import { getGenders } from "../Services/productService.js";
@@ -45,8 +41,6 @@ const collections = [
   },
 ];
 
-
-
 const marquee = [
   "marqueeFreeDelivery",
   "marqueeFreeDelivery",
@@ -55,20 +49,10 @@ const marquee = [
   "marqueeExamplePrices",
 ];
 
-const notes = [
-  {
-    title: "Top · First impression",
-    text: "The bright opening of a fragrance: citrus, fresh greens and other revealing notes.",
-  },
-  {
-    title: "Heart · The character",
-    text: "The heart reveals the main character, from delicate florals to warm spices.",
-  },
-  {
-    title: "Base · The depth",
-    text: "Woods, musks and other base notes provide depth. Every brand tells its own story.",
-  },
-];
+const STORAGE_BASE_URL =
+  "https://verdant-olive-crow-31.hostingersite.com/storage/";
+
+const getStorageImage = (path) => (path ? `${STORAGE_BASE_URL}${path}` : "");
 
 // Reusable Scroll Reveal Component
 function Reveal({ children, delay = 0, className = "" }) {
@@ -107,20 +91,28 @@ function Reveal({ children, delay = 0, className = "" }) {
 export default function Home() {
   const { t, i18n } = useTranslation();
   const { settings } = useSettings();
-const [genders, setGenders] = useState([]);
+  const storySections = settings?.story_sections || [];
+  const notesSection = storySections.find(
+    (section) => section.type === "notes",
+  );
+  const darkSection = storySections.find((section) => section.type === "dark");
+  const notesItems = Array.isArray(notesSection?.items)
+    ? notesSection.items
+    : [];
+  const [genders, setGenders] = useState([]);
 
-useEffect(() => {
-  const fetchGenders = async () => {
-    try {
-      const data = await getGenders();
-      setGenders(data);
-    } catch (error) {
-      console.error("Failed to fetch genders:", error);
-    }
-  };
+  useEffect(() => {
+    const fetchGenders = async () => {
+      try {
+        const data = await getGenders();
+        setGenders(data);
+      } catch (error) {
+        console.error("Failed to fetch genders:", error);
+      }
+    };
 
-  fetchGenders();
-}, []);
+    fetchGenders();
+  }, []);
   return (
     <main className="overflow-x-hidden text-[#2a1a1c]">
       {/* Hero */}
@@ -146,7 +138,7 @@ useEffect(() => {
           style={{
             backgroundImage: `url(${
               settings?.cover_image
-                ? `https://verdant-olive-crow-31.hostingersite.com/storage/${settings.cover_image}`
+                ? getStorageImage(settings.cover_image)
                 : hero
             })`,
           }}
@@ -274,154 +266,157 @@ useEffect(() => {
       </section>
 
       {/* Discover the notes */}
+      {notesSection && (
+        <section className="bg-[#fff1f6] px-5 py-12 sm:px-8 md:px-[7.5%] md:py-16">
+          <div className="mx-auto grid max-w-[1945px] items-center gap-8 md:grid-cols-[1fr_1.05fr] md:gap-12">
+            <Reveal>
+              <h2 className="font-script text-[clamp(38px,5.2vw,96px)] leading-[0.95]">
+                {notesSection.title}
+              </h2>
 
-      <section className="bg-[#fff1f6] px-5 py-12 sm:px-8 md:px-[7.5%] md:py-16">
-        <div className="mx-auto grid max-w-[1945px] items-center gap-8 md:grid-cols-[1fr_1.05fr] md:gap-12">
-          <Reveal>
-            <h2 className="font-script text-[clamp(38px,5.2vw,96px)] leading-[0.95]">
-              {t("notesTitleLine1")}
-              <br />
-              {t("notesTitleLine2")}
-            </h2>
+              {notesSection.description && (
+                <p className="mt-5 max-w-[28em] text-[13px] leading-relaxed sm:text-[14px]">
+                  {notesSection.description}
+                </p>
+              )}
 
-            <p className="mt-5 max-w-[28em] text-[13px] leading-relaxed sm:text-[14px]">
-              {settings?.description || t("notesDescription")}
-            </p>
-
-            <a
-              href="/our-story"
-              className="group mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium underline underline-offset-4 sm:text-[13px]"
-            >
-              {t("readOurStory")}{" "}
-              <ArrowRight
-                size={13}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </a>
-          </Reveal>
-
-          <div className="flex flex-col gap-4 sm:gap-6 lg:gap-8">
-            {[note1, note2, note3].map((src, i) => (
-              <Reveal key={i} delay={i * 120}>
-                <div className="overflow-hidden rounded-sm">
-                  <img
-                    src={src}
-                    alt={t(`note${i + 1}Title`)}
-                    className="aspect-[3.6/1] w-full object-cover transition-transform duration-700 ease-out hover:scale-105 sm:aspect-[4.8/1] lg:aspect-[5.6/1]"
-                  />
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-
-        <div className="mx-auto mt-10 grid max-w-[1945px] gap-6 sm:grid-cols-3 md:mt-16 md:gap-8">
-          {notes.map((n, i) => (
-            <Reveal
-              key={n.title}
-              delay={i * 100}
-              className="border-t border-[#f3d4e0] pt-4 sm:border-none sm:pt-0"
-            >
-              <h3 className="text-[13px] font-semibold sm:text-[14px]">
-                {t(`note${i + 1}Title`)}
-              </h3>
-              <p className="mt-1.5 max-w-[28em] text-[12px] leading-relaxed text-[#4f383b] sm:text-[13px]">
-                {t(`note${i + 1}Description`)}
-              </p>
+              <a
+                href="/our-story"
+                className="group mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium underline underline-offset-4 sm:text-[13px]"
+              >
+                {t("readOurStory")}{" "}
+                <ArrowRight
+                  size={13}
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                />
+              </a>
             </Reveal>
-          ))}
-        </div>
-      </section>
+
+            <div className="flex flex-col gap-4 sm:gap-6 lg:gap-8">
+              {notesItems.map((item, index) => (
+                <Reveal key={`${item.name}-${index}`} delay={index * 120}>
+                  <div className="overflow-hidden rounded-sm">
+                    {item.image && (
+                      <img
+                        src={getStorageImage(item.image)}
+                        alt={item.name || notesSection.title}
+                        className="aspect-[3.6/1] w-full object-cover transition-transform duration-700 ease-out hover:scale-105 sm:aspect-[4.8/1] lg:aspect-[5.6/1]"
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+
+          {notesItems.length > 0 && (
+            <div className="mx-auto mt-10 grid max-w-[1945px] gap-6 sm:grid-cols-3 md:mt-16 md:gap-8">
+              {notesItems.map((item, index) => (
+                <Reveal
+                  key={`${item.name}-${index}`}
+                  delay={index * 100}
+                  className="border-t border-[#f3d4e0] pt-4 sm:border-none sm:pt-0"
+                >
+                  <h3 className="text-[13px] font-semibold sm:text-[14px]">
+                    {item.name}
+                  </h3>
+                  <p className="mt-1.5 max-w-[28em] text-[12px] leading-relaxed text-[#4f383b] sm:text-[13px]">
+                    {item.description}
+                  </p>
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <Categories />
 
       {/* Secondary Banner (After dark) */}
-
-      <section
-        className="
-    relative isolate flex min-h-[440px] items-center overflow-hidden
-    bg-[#fdf3f6]
-    sm:min-h-[500px]
-    lg:aspect-[2.38/1] lg:min-h-0
-  "
-      >
-        {/* Background Image Layer */}
-        <div
-          className={`
-      absolute inset-0 z-0
-      bg-cover bg-[position:70%_center]
-      md:bg-center
-    `}
-          style={{
-            backgroundImage: `url(${sign})`,
-            transform: `scaleX(${i18n.language.startsWith("ar") ? -1 : 1})`,
-          }}
-        />
-
-        {/* Gradient Overlay */}
-        <div
+      {darkSection && (
+        <section
           className="
-      pointer-events-none absolute inset-0 z-[1]
-      bg-[linear-gradient(90deg,rgba(253,243,246,0.88)_0%,rgba(253,243,246,0.62)_45%,rgba(253,243,246,0.08)_100%)]
-      md:hidden
-    "
-        />
-
-        {/* Banner Content */}
-        <div
-          className="
-      relative z-10 mx-auto w-full max-w-[1945px]
-      px-5 pb-16 pt-16
-      sm:px-8 sm:pb-16 sm:pt-20
-      md:px-[7.5%] md:py-0
-    "
-        >
-          <div className="max-w-[480px] sm:max-w-[540px] lg:max-w-[46%]">
-            <h2
-              className="
-          font-script text-[clamp(50px,11.8vw,66px)]
-          leading-[0.98]
-          md:text-[clamp(42px,6.4vw,118px)]
-          md:leading-[0.95]
-        "
-            >
-              {t("bannerLine1")}
-              <br />
-              <span className="ml-[0.2em] sm:ml-[0.35em]">
-                {t("bannerLine2")}
-              </span>
-            </h2>
-
-            <p
-              className="
-          mt-4 max-w-[26em]
-          text-[13px] leading-relaxed
-          sm:text-[15px]
-          lg:text-[clamp(13px,1.05vw,18px)] lg:leading-snug
-        "
-            >
-              {settings?.about_us || t("bannerDescription")}{" "}
-            </p>
-
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a
-                href="/shop?filter=new"
-                className="
-            rounded-full bg-[#f4256b]
-            px-6 py-3 text-center
-            text-[13px] font-semibold text-white
-            transition-all duration-300
-            hover:-translate-y-0.5 hover:opacity-90
-            sm:py-2.5
-            lg:text-[clamp(12px,0.9vw,15px)]
+            relative isolate flex min-h-[440px] items-center overflow-hidden
+            bg-[#fdf3f6]
+            sm:min-h-[500px]
+            lg:aspect-[2.38/1] lg:min-h-0
           "
+        >
+          {/* Background Image Layer */}
+          <div
+            className="absolute inset-0 z-0 bg-cover bg-[position:70%_center] md:bg-center"
+            style={{
+              backgroundImage: darkSection.image
+                ? `url(${getStorageImage(darkSection.image)})`
+                : "none",
+              transform: `scaleX(${i18n.language.startsWith("ar") ? -1 : 1})`,
+            }}
+          />
+
+          {/* Gradient Overlay */}
+          <div
+            className="
+              pointer-events-none absolute inset-0 z-[1]
+              bg-[linear-gradient(90deg,rgba(253,243,246,0.88)_0%,rgba(253,243,246,0.62)_45%,rgba(253,243,246,0.08)_100%)]
+              md:hidden
+            "
+          />
+
+          {/* Banner Content */}
+          <div
+            className="
+              relative z-10 mx-auto w-full max-w-[1945px]
+              px-5 pb-16 pt-16
+              sm:px-8 sm:pb-16 sm:pt-20
+              md:px-[7.5%] md:py-0
+            "
+          >
+            <div className="max-w-[480px] sm:max-w-[540px] lg:max-w-[46%]">
+              <h2
+                className="
+                  font-script text-[clamp(50px,11.8vw,66px)]
+                  leading-[0.98]
+                  md:text-[clamp(42px,6.4vw,118px)]
+                  md:leading-[0.95]
+                "
               >
-                {t("bannerButton")}
-              </a>
+                {darkSection.title}
+              </h2>
+
+              {darkSection.description && (
+                <p
+                  className="
+                    mt-4 max-w-[26em]
+                    text-[13px] leading-relaxed
+                    sm:text-[15px]
+                    lg:text-[clamp(13px,1.05vw,18px)] lg:leading-snug
+                  "
+                >
+                  {darkSection.description}
+                </p>
+              )}
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a
+                  href="/shop?filter=new"
+                  className="
+                    rounded-full bg-[#f4256b]
+                    px-6 py-3 text-center
+                    text-[13px] font-semibold text-white
+                    transition-all duration-300
+                    hover:-translate-y-0.5 hover:opacity-90
+                    sm:py-2.5
+                    lg:text-[clamp(12px,0.9vw,15px)]
+                  "
+                >
+                  {t("bannerButton")}
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Collections */}
       {/* Collections */}
