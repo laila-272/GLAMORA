@@ -77,7 +77,7 @@
   "footerOurStory": "قصتنا",
   "footerMaterials": "الخامات",
   "footerContact": "تواصل معنا",
-"footerCopyright": "مستورد من المملكة العربية السعودية.",
+  "footerCopyright": "مستورد من المملكة العربية السعودية.",
   "newsletterTitle": "عطور تليق بكِ، ولحظات لا تُنسى.",
   "newsletterDescription": "اكتشفي عطورًا جديدة، وإصدارات مميزة، وأفكارًا تلهم اختياراتكِ العطرية. نراسلكِ من وقت لآخر.",
   "newsletterEmailLabel": "البريد الإلكتروني",
@@ -447,7 +447,7 @@
     "guestDescription": "سجّلي الدخول للمتابعة وإتمام الطلب.",
     "signIn": "تسجيل الدخول",
     "signInRequired": "يرجى تسجيل الدخول للمتابعة في إتمام طلبك.",
-    
+
     "steps": {
       "contact": "بيانات التواصل والتوصيل",
       "payment": "الدفع ومراجعة الطلب",
@@ -498,49 +498,190 @@
     "total": "الإجمالي",
     "returnsAndPayment": "استرجاع سهل خلال 14 يومًا. الدفع عند الاستلام متاح."
   },
+  "receiptUpload": {
+    "breadcrumb": "سلة التسوق / إتمام الطلب / رفع الإيصال",
+    "title": "خطوة أخيرة: إيصال الدفع",
+    "subtitle": "ارفعي إيصال التحويل عبر {{method}} للمتابعة.",
+    "receiptTitle": "إيصال التحويل",
+    "selected": "تم الاختيار",
+    "removeReceipt": "حذف الإيصال",
+    "previewAlt": "معاينة إيصال الدفع",
+    "changeImage": "تغيير الصورة",
+    "dragDrop": "اسحبي وأفلتي الإيصال هنا",
+    "fileTypes": "JPG أو PNG أو WEBP · الحد الأقصى 10 ميجابايت",
+    "chooseImage": "اختاري صورة",
+    "receiptHint": "تأكدي من ظهور مبلغ التحويل واسم المستلم والرقم المرجعي بوضوح في صورة الإيصال.",
+    "invalidFileType": "يرجى رفع صورة بصيغة JPG أو PNG أو WEBP.",
+    "fileTooLarge": "الحد الأقصى لحجم الملف هو 10 ميجابايت.",
+    "submitting": "جاري إرسال طلبك...",
+    "confirmOrder": "رفع الإيصال وتأكيد الطلب",
+    "back": "العودة إلى تعليمات الدفع",
+    "paymentSummary": "ملخص الدفع",
+    "paymentMethod": "طريقة الدفع",
+    "amountTransferred": "المبلغ المحوّل",
+    "dueOnDelivery": "المبلغ المستحق عند الاستلام",
+    "orderTotal": "إجمالي الطلب",
+    "beforeUpload": "قبل رفع الإيصال",
+    "checkTransfer": "تأكدي من إتمام عملية التحويل.",
+    "checkAmount": "تأكدي من صحة المبلغ المحوّل.",
+    "checkReceipt": "ارفعي إيصالًا واضحًا وسهل القراءة."
+  },
+  "transferInstructions": {
+    "breadcrumb": "سلة التسوق / إتمام الطلب / {{method}}",
+    "title": "بضع خطوات بسيطة ويصبح طلبك جاهزًا.",
+    "subtitle": "حوّلي المبلغ باستخدام {{method}}، ثم ارفعي إيصال الدفع.",
+    "amountToTransfer": "المبلغ المطلوب تحويله",
+    "transferAmountHint": "حوّلي هذا المبلغ لإتمام عملية الدفع.",
+    "instapayAccount": "حساب إنستا باي",
+    "vodafoneNumber": "رقم فودافون كاش",
+    "fawryDetails": "بيانات الدفع عبر فوري",
+    "unavailableDetails": "بيانات الدفع غير متاحة حاليًا.",
+    "loadingDetails": "جاري تحميل بيانات الدفع...",
+    "copied": "تم النسخ!",
+    "copyDetails": "نسخ البيانات",
+    "qrUnavailable": "رمز QR غير متاح",
+    "transferInstructions": "افتحي تطبيق الدفع وأكملي التحويل باستخدام البيانات الموضحة أعلاه.",
+    "openMethod": "فتح {{method}}",
+    "paymentPlan": "تفاصيل خطة الدفع",
+    "transferNow": "التحويل الآن",
+    "dueOnDelivery": "المبلغ المستحق عند الاستلام",
+    "totalOrder": "إجمالي الطلب",
+    "madeTransfer": "لقد أتممت التحويل",
+    "changeMethod": "تغيير طريقة الدفع",
+    "paymentSummary": "ملخص الدفع",
+    "paymentMethod": "طريقة الدفع",
+    "payNow": "الدفع الآن",
+    "payOnDelivery": "الدفع عند الاستلام",
+    "total": "الإجمالي",
+    "receiptReminder": "احتفظي بإيصال التحويل، فستحتاجين إليه في الخطوة التالية."
+  },
+  "checkoutParts": {
+    "steps": {
+      "contactDelivery": "بيانات التواصل والتوصيل",
+      "paymentReview": "الدفع ومراجعة الطلب",
+      "confirmation": "تأكيد الطلب"
+    },
+    "guest": {
+      "signedIn": "تم تسجيل الدخول",
+      "accountReady": "حسابك جاهز لإتمام الطلب."
+    },
+    "contact": {
+      "title": "بيانات التواصل",
+      "description": "أدخلي بيانات التواصل والتوصيل الخاصة بكِ.",
+      "email": "البريد الإلكتروني",
+      "phone": "رقم الهاتف",
+      "phonePlaceholder": "+20 100 123 4567",
+      "phoneValidation": "أدخلي رقم هاتف صحيحًا، مثل +20 100 123 4567"
+    },
+    "delivery": {
+      "title": "عنوان التوصيل",
+      "firstName": "الاسم الأول",
+      "lastName": "اسم العائلة",
+      "street": "عنوان الشارع",
+      "apartment": "الشقة / الطابق",
+      "area": "المنطقة / الحي",
+      "city": "المدينة / المحافظة",
+      "country": "الدولة",
+      "note": "ملاحظات التوصيل (اختياري)",
+      "firstNamePlaceholder": "سلمى",
+      "lastNamePlaceholder": "حسن",
+      "streetPlaceholder": "١٨ شارع النزهة",
+      "apartmentPlaceholder": "شقة ٤، الدور الثاني",
+      "areaPlaceholder": "مصر الجديدة",
+      "notePlaceholder": "مدخل المبنى بجوار الصيدلية.",
+      "loadingGovernorates": "جاري تحميل المحافظات...",
+      "governoratesError": "تعذر تحميل المحافظات.",
+      "tryAgain": "حاولي مرة أخرى",
+      "selectGovernorate": "اختاري المحافظة",
+      "selectCountry": "اختاري الدولة",
+      "egypt": "مصر"
+    },
+    "deliveryOption": {
+      "legend": "خيار التوصيل",
+      "standard": "التوصيل العادي",
+      "freeDelivery": "التوصيل المجاني متاح لهذه المحافظة.",
+      "shippingTo": "الشحن إلى {{governorate}}.",
+      "selectGovernorate": "اختاري المحافظة لحساب رسوم التوصيل."
+    },
+    "orderSummary": {
+      "title": "ملخص الطلب",
+      "items_one": "{{count}} منتج",
+      "items_other": "{{count}} منتجات",
+      "allPrices": "جميع الأسعار بالجنيه المصري",
+      "loading": "جاري تحميل المنتجات...",
+      "error": "تعذر تحميل المنتجات. يرجى المحاولة مرة أخرى.",
+      "quantity": "الكمية",
+      "subtotal": "المجموع الفرعي",
+      "promo": "الخصم",
+      "delivery": "التوصيل",
+      "total": "الإجمالي",
+      "returns": "استرجاع سهل خلال 14 يومًا. الدفع نقدًا عند الاستلام متاح."
+    },
+    "returnToCart": "العودة إلى السلة"
+  },
   "paymentReview": {
     "deliverTo": "التوصيل إلى",
     "edit": "تعديل",
-    "deliveryAddress": "عنوان التوصيل",
     "contact": "التواصل",
     "standardDelivery": "التوصيل العادي",
     "customerDetails": "بيانات العميل",
     "deliveryNote": "ملاحظات التوصيل",
-    "choosePayment": "اختاري طريقة الدفع",
-    "cashOnDelivery": "الدفع عند الاستلام",
-    "payWhenArrives": "ادفعي عند وصول طلبك",
     "orderSummary": "ملخص الطلب",
     "itemsCount": "{{count}} منتجات",
     "allPricesEGP": "جميع الأسعار بالجنيه المصري",
     "loadingProducts": "جاري تحميل المنتجات...",
-    "productsError": "تعذر تحميل المنتجات. حاول مرة أخرى.",
+    "productsError": "تعذر تحميل المنتجات. يرجى المحاولة مرة أخرى.",
     "quantity": "الكمية",
     "subtotal": "المجموع الفرعي",
-    "promo": "الخصم",
+    "discount": "الخصم",
     "delivery": "التوصيل",
     "total": "الإجمالي",
-    "easyReturns": "استرجاع سهل خلال 14 يومًا.",
+    "easyReturns": "إمكانية الاسترجاع خلال 14 يومًا.",
     "emptyCart": "سلة التسوق فارغة.",
     "completeDeliveryInfo": "يرجى استكمال بيانات التوصيل أولًا.",
-    "orderError": "تعذر إتمام طلبك. حاول مرة أخرى.",
+    "uploadReceipt": "يرجى رفع إيصال الدفع أولًا.",
+    "invalidReceipt": "ملف الإيصال غير صالح. يرجى اختيار صورة صحيحة.",
+    "selectGovernorate": "يرجى اختيار المحافظة مرة أخرى.",
+    "orderError": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
     "loadingOrder": "جاري تحميل طلبك...",
     "returnToCart": "العودة إلى السلة",
-    "emptyBag": "حقيبتك فارغة.",
+    "emptyBag": "حقيبتك فارغة",
     "exploreFragrances": "اكتشفي العطور",
     "yourCart": "سلة التسوق",
     "checkout": "إتمام الطلب",
-    "orderConfirmation": "تأكيد الطلب",
-    "paymentReview": "الدفع ومراجعة الطلب",
-    "orderSubmitted": "تم إرسال طلبك بنجاح.",
-    "lastLook": "راجعي تفاصيل طلبك للمرة الأخيرة قبل التأكيد.",
-    "thankYou": "شكرًا لك!",
-    "orderReceived": "لقد استلمنا طلبك بنجاح.",
-    "orderNumber": "رقم الطلب",
-    "viewOrders": "عرض طلباتي",
-    "placingOrder": "جاري إرسال طلبك...",
-    "placeOrder": "تأكيد الطلب — ادفعي {{total}} عند الاستلام",
+    "title": "الدفع ومراجعة الطلب",
+    "subtitle": "اختاري المبلغ الذي ترغبين في دفعه وطريقة التحويل المناسبة لكِ.",
+    "choosePaymentAmount": "اختاري المبلغ الذي ترغبين في دفعه",
+    "deliveryOnly": {
+      "title": "دفع رسوم التوصيل فقط",
+      "description": "ادفعي قيمة الطلب عند وصوله."
+    },
+    "fullPayment": {
+      "title": "دفع المبلغ بالكامل",
+      "description": "لن يتبقى أي مبلغ للدفع عند الاستلام."
+    },
+    "now": "الآن",
+    "choosePaymentMethod": "اختاري طريقة الدفع",
+    "methods": {
+      "instapay": {
+        "name": "إنستا باي",
+        "description": "حوّلي المبلغ بأمان من خلال تطبيق إنستا باي."
+      },
+      "vodafone": {
+        "name": "فودافون كاش",
+        "description": "ادفعي باستخدام محفظة فودافون كاش."
+      },
+      "fawry": {
+        "name": "فوري",
+        "description": "أكملي عملية الدفع من خلال خدمات فوري."
+      }
+    },
+    "continueTo": "المتابعة إلى {{method}}",
     "backToDelivery": "العودة إلى بيانات التوصيل",
-    "termsAgreement": "بإتمام طلبك، فإنك توافقين على الشروط وسياسة الاسترجاع."
+    "thankYou": "شكرًا لطلبك!",
+    "orderSubmitted": "تم إرسال طلبك بنجاح. لم يتم ربط التحقق من إيصال الدفع بالباك إند حتى الآن.",
+    "orderNumber": "رقم الطلب",
+    "viewOrders": "عرض الطلبات"
   },
 
   "authModal": {
@@ -614,8 +755,4 @@
     "shopAll": "تسوقي الكل",
     "noProducts": "لا توجد عطور متاحة حاليًا."
   }
-
-
-
-
 }

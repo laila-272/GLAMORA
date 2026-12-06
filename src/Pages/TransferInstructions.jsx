@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ArrowUpRight, Copy, ChevronLeft, ImagePlus } from "lucide-react";
 import { egp } from "../Context/CartContext.jsx";
 import { getSettings } from "../Services/settingsService.js";
 
 const METHOD_NAMES = {
-  instapay: "InstaPay",
-  vodafone: "Vodafone Cash",
-  fawry: "Fawry",
+  instapay: "instapay",
+  vodafone: "vodafone",
+  fawry: "fawry",
 };
 
 const PAYMENT_URLS = {
@@ -23,6 +24,8 @@ export default function TransferInstructions({
   onContinue,
   onBack,
 }) {
+  const { t } = useTranslation();
+
   const [copied, setCopied] = useState(false);
   const [settings, setSettings] = useState(null);
 
@@ -48,7 +51,10 @@ export default function TransferInstructions({
     };
   }, []);
 
-  const methodName = METHOD_NAMES[method] || "Payment";
+  const methodName = t(
+    `paymentReview.methods.${METHOD_NAMES[method] || "instapay"}.name`,
+    { defaultValue: "Payment" },
+  );
 
   const account =
     method === "instapay"
@@ -58,6 +64,13 @@ export default function TransferInstructions({
         : null;
 
   const paymentUrl = PAYMENT_URLS[method];
+
+  const accountLabel =
+    method === "instapay"
+      ? t("transferInstructions.instapayAccount")
+      : method === "vodafone"
+        ? t("transferInstructions.vodafoneNumber")
+        : t("transferInstructions.fawryDetails");
 
   const copyAccount = async () => {
     if (!account) return;
@@ -74,16 +87,20 @@ export default function TransferInstructions({
     <div className="mt-7 grid items-start gap-7 lg:grid-cols-[64fr_36fr]">
       <section>
         <nav className="text-[9px] text-[#888087]">
-          Your cart / Checkout / {methodName}
+          {t("transferInstructions.breadcrumb", {
+            method: methodName,
+          })}
         </nav>
 
         <header className="mt-3">
           <h1 className="font-serif text-[30px] font-medium leading-tight md:text-[38px]">
-            A few taps, and it's yours.
+            {t("transferInstructions.title")}
           </h1>
 
           <p className="mt-2 text-[11px] text-[#6d656c]">
-            Transfer using {methodName}, then upload your receipt.
+            {t("transferInstructions.subtitle", {
+              method: methodName,
+            })}
           </p>
         </header>
 
@@ -93,29 +110,23 @@ export default function TransferInstructions({
           </p>
 
           <p className="mt-6 text-[9px] uppercase tracking-wider text-[#888087]">
-            Amount to transfer
+            {t("transferInstructions.amountToTransfer")}
           </p>
 
           <h2 className="mt-2 font-serif text-[34px]">{egp(amountToPay)}</h2>
 
           <p className="mt-2 text-[10px] text-[#888087]">
-            Transfer this amount to complete your payment.
+            {t("transferInstructions.transferAmountHint")}
           </p>
 
           <div className="mt-6 flex flex-col gap-5 rounded-xl bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 flex-1">
-              <p className="text-[10px]">
-                {method === "instapay"
-                  ? "InstaPay account"
-                  : method === "vodafone"
-                    ? "Vodafone Cash number"
-                    : "Fawry payment details"}
-              </p>
+              <p className="text-[10px]">{accountLabel}</p>
 
               <p className="mt-2 break-all text-[16px] font-semibold">
                 {settings
-                  ? account || "Payment details are currently unavailable."
-                  : "Loading payment details..."}
+                  ? account || t("transferInstructions.unavailableDetails")
+                  : t("transferInstructions.loadingDetails")}
               </p>
 
               <button
@@ -125,7 +136,9 @@ export default function TransferInstructions({
                 className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#f72568] px-4 py-2 text-[9px] text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Copy size={11} />
-                {copied ? "Copied!" : "Copy details"}
+                {copied
+                  ? t("transferInstructions.copied")
+                  : t("transferInstructions.copyDetails")}
               </button>
             </div>
 
@@ -134,15 +147,14 @@ export default function TransferInstructions({
                 <ImagePlus size={25} className="mx-auto text-[#e6a1b9]" />
 
                 <p className="mt-2 text-[9px] text-[#888087]">
-                  QR code unavailable
+                  {t("transferInstructions.qrUnavailable")}
                 </p>
               </div>
             </div>
           </div>
 
           <p className="mt-4 text-[9px] leading-relaxed text-[#888087]">
-            Open your payment application and complete the transfer using the
-            details above.
+            {t("transferInstructions.transferInstructions")}
           </p>
 
           {paymentUrl && (
@@ -152,28 +164,32 @@ export default function TransferInstructions({
               rel="noopener noreferrer"
               className="mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-[#f72568] px-5 text-[10px] font-medium text-white transition hover:bg-[#df1758]"
             >
-              Open {methodName}
+              {t("transferInstructions.openMethod", {
+                method: methodName,
+              })}
               <ArrowUpRight size={13} />
             </a>
           )}
         </div>
 
         <div className="mt-5 rounded-xl border border-[#f0e2e7] p-4">
-          <p className="font-serif text-[16px]">Your payment plan</p>
+          <p className="font-serif text-[16px]">
+            {t("transferInstructions.paymentPlan")}
+          </p>
 
           <div className="mt-4 space-y-3 text-[10px]">
             <div className="flex justify-between">
-              <span>Transfer now</span>
+              <span>{t("transferInstructions.transferNow")}</span>
               <strong>{egp(amountToPay)}</strong>
             </div>
 
             <div className="flex justify-between">
-              <span>Due on delivery</span>
+              <span>{t("transferInstructions.dueOnDelivery")}</span>
               <strong>{egp(remainingAmount)}</strong>
             </div>
 
             <div className="flex justify-between border-t border-[#f0e2e7] pt-3">
-              <span>Total order</span>
+              <span>{t("transferInstructions.totalOrder")}</span>
               <strong>{egp(total)}</strong>
             </div>
           </div>
@@ -184,7 +200,7 @@ export default function TransferInstructions({
           onClick={onContinue}
           className="mt-6 h-11 w-full rounded-xl bg-[#f72568] text-[10px] font-medium text-white transition hover:bg-[#df1758]"
         >
-          I've made the transfer
+          {t("transferInstructions.madeTransfer")}
           <ArrowUpRight size={13} className="ml-1 inline" />
         </button>
 
@@ -194,38 +210,40 @@ export default function TransferInstructions({
           className="mt-4 inline-flex items-center gap-1 text-[10px] text-[#777078] hover:text-[#f72568]"
         >
           <ChevronLeft size={13} />
-          Change payment method
+          {t("transferInstructions.changeMethod")}
         </button>
       </section>
 
       <aside className="rounded-xl bg-[#fff5f8] p-5 md:p-6">
         <h2 className="font-serif text-[20px] font-semibold">
-          Payment summary
+          {t("transferInstructions.paymentSummary")}
         </h2>
 
-        <p className="mt-5 text-[10px] text-[#888087]">Payment method</p>
+        <p className="mt-5 text-[10px] text-[#888087]">
+          {t("transferInstructions.paymentMethod")}
+        </p>
 
         <p className="mt-1 text-[12px] font-semibold">{methodName}</p>
 
         <div className="mt-5 border-t border-[#f0e2e7] pt-4">
           <div className="flex justify-between text-[10px]">
-            <span>Pay now</span>
+            <span>{t("transferInstructions.payNow")}</span>
             <strong>{egp(amountToPay)}</strong>
           </div>
 
           <div className="mt-3 flex justify-between text-[10px]">
-            <span>Pay on delivery</span>
+            <span>{t("transferInstructions.payOnDelivery")}</span>
             <strong>{egp(remainingAmount)}</strong>
           </div>
 
           <div className="mt-4 flex justify-between border-t border-[#f0e2e7] pt-3 text-[13px] font-semibold">
-            <span>Total</span>
+            <span>{t("transferInstructions.total")}</span>
             <span>{egp(total)}</span>
           </div>
         </div>
 
         <p className="mt-5 text-[9px] leading-relaxed text-[#888087]">
-          Keep your transaction receipt. You will need it in the next step.
+          {t("transferInstructions.receiptReminder")}
         </p>
       </aside>
     </div>

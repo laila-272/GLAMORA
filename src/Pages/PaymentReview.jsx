@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useCart, egp } from "../Context/CartContext.jsx";
 import { CheckoutSteps } from "./CheckoutParts";
 import TransferInstructions from "./TransferInstructions";
@@ -16,25 +17,9 @@ const getCheckoutData = () => {
   }
 };
 
-const PAYMENT_METHODS = [
-  {
-    id: "instapay",
-    name: "InstaPay",
-    description: "Transfer securely using InstaPay",
-  },
-  {
-    id: "vodafone",
-    name: "Vodafone Cash",
-    description: "Pay using your mobile wallet",
-  },
-  {
-    id: "fawry",
-    name: "Fawry",
-    description: "Complete your payment through Fawry",
-  },
-];
-
 function DeliveryCard({ values }) {
+  const { t } = useTranslation();
+
   const fullName = [values.firstName, values.lastName]
     .filter(Boolean)
     .join(" ");
@@ -46,9 +31,12 @@ function DeliveryCard({ values }) {
   return (
     <section className="rounded-xl bg-[#fff5f8] p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-serif text-[20px] font-semibold">Deliver to</h2>
+        <h2 className="font-serif text-[20px] font-semibold">
+          {t("paymentReview.deliverTo")}
+        </h2>
+
         <Link to="/checkout" className="text-[10px] underline">
-          Edit
+          {t("paymentReview.edit")}
         </Link>
       </div>
 
@@ -60,13 +48,18 @@ function DeliveryCard({ values }) {
       </div>
 
       <div className="mt-3 border-t border-[#f0e2e7] pt-3">
-        <p className="text-[10px]">Contact: {values.email}</p>
-        <p className="mt-2 text-[10px] text-[#777078]">
-          Standard delivery · Customer details
+        <p className="text-[10px]">
+          {t("paymentReview.contact")}: {values.email}
         </p>
+
+        <p className="mt-2 text-[10px] text-[#777078]">
+          {t("paymentReview.standardDelivery")} ·{" "}
+          {t("paymentReview.customerDetails")}
+        </p>
+
         {values.note && (
           <p className="mt-2 text-[10px] text-[#777078]">
-            Delivery note: {values.note}
+            {t("paymentReview.deliveryNote")}: {values.note}
           </p>
         )}
       </div>
@@ -75,6 +68,8 @@ function DeliveryCard({ values }) {
 }
 
 function OrderSummary() {
+  const { t } = useTranslation();
+
   const {
     cartItems,
     subtotal,
@@ -88,17 +83,22 @@ function OrderSummary() {
 
   return (
     <aside className="self-start rounded-xl bg-[#fff5f8] p-5 md:p-6">
-      <h2 className="font-serif text-[20px] font-semibold">Order summary</h2>
+      <h2 className="font-serif text-[20px] font-semibold">
+        {t("paymentReview.orderSummary")}
+      </h2>
 
       <p className="mt-2 text-[9px] text-[#888087]">
-        {cartCount} items · All prices in EGP
+        {t("paymentReview.itemsCount", { count: cartCount })} ·{" "}
+        {t("paymentReview.allPricesEGP")}
       </p>
 
       {productsLoading ? (
-        <p className="py-8 text-center text-[11px]">Loading products...</p>
+        <p className="py-8 text-center text-[11px]">
+          {t("paymentReview.loadingProducts")}
+        </p>
       ) : productsError ? (
         <p className="py-8 text-center text-[11px] text-red-500">
-          Unable to load products.
+          {t("paymentReview.productsError")}
         </p>
       ) : (
         <ul className="mt-5 space-y-4 border-b border-[#f0e2e7] pb-4">
@@ -121,9 +121,12 @@ function OrderSummary() {
 
                 <div className="min-w-0 text-[10px]">
                   <p className="font-semibold">{item.product.name}</p>
+
                   <p className="mt-1 text-[#777078]">
-                    {item.product.family?.name} · {item.volume} · Qty {item.qty}
+                    {item.product.family?.name} · {item.volume} ·{" "}
+                    {t("paymentReview.quantity")} {item.qty}
                   </p>
+
                   <p className="mt-1 font-semibold">{egp(item.lineTotal)}</p>
                 </div>
               </li>
@@ -134,34 +137,41 @@ function OrderSummary() {
 
       <dl className="mt-4 space-y-2.5 text-[10px]">
         <div className="flex justify-between">
-          <dt>Subtotal</dt>
+          <dt>{t("paymentReview.subtotal")}</dt>
           <dd className="font-semibold">{egp(subtotal)}</dd>
         </div>
 
         {discount > 0 && (
           <div className="flex justify-between">
-            <dt>Discount</dt>
+            <dt>{t("paymentReview.discount")}</dt>
             <dd className="font-semibold">−{egp(discount)}</dd>
           </div>
         )}
 
         <div className="flex justify-between">
-          <dt>Delivery</dt>
+          <dt>{t("paymentReview.delivery")}</dt>
           <dd className="font-semibold">{egp(deliveryFee)}</dd>
         </div>
       </dl>
 
       <div className="mt-4 flex items-center justify-between border-t border-[#f0e2e7] pt-3">
-        <span className="text-[14px] font-semibold">Total</span>
+        <span className="text-[14px] font-semibold">
+          {t("paymentReview.total")}
+        </span>
+
         <span className="text-[15px] font-semibold">{egp(total)}</span>
       </div>
 
-      <p className="mt-4 text-[9px] text-[#888087]">Easy 14-day returns.</p>
+      <p className="mt-4 text-[9px] text-[#888087]">
+        {t("paymentReview.easyReturns")}
+      </p>
     </aside>
   );
 }
 
 function PaymentOption({ method, selected, onChange }) {
+  const { t } = useTranslation();
+
   return (
     <label
       className={`flex min-h-[66px] cursor-pointer items-center gap-4 rounded-xl border px-4 py-3 transition ${
@@ -187,8 +197,13 @@ function PaymentOption({ method, selected, onChange }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold">{method.name}</p>
-        <p className="mt-1 text-[9px] text-[#888087]">{method.description}</p>
+        <p className="text-[11px] font-semibold">
+          {t(`paymentReview.methods.${method.id}.name`)}
+        </p>
+
+        <p className="mt-1 text-[9px] text-[#888087]">
+          {t(`paymentReview.methods.${method.id}.description`)}
+        </p>
       </div>
 
       <input
@@ -203,6 +218,8 @@ function PaymentOption({ method, selected, onChange }) {
 }
 
 export default function PaymentReview() {
+  const { t } = useTranslation();
+
   const {
     cartItems,
     total,
@@ -227,9 +244,7 @@ export default function PaymentReview() {
   const amountToPay = paymentAmount === "delivery" ? deliveryFee : total;
   const remainingAmount = Math.max(0, total - amountToPay);
 
-  const selectedMethod = PAYMENT_METHODS.find(
-    (method) => method.id === paymentMethod,
-  );
+  const selectedMethod = paymentMethod;
 
   const validateDelivery = () => {
     const required = [
@@ -249,12 +264,12 @@ export default function PaymentReview() {
     setError("");
 
     if (!cartItems.length) {
-      setError("Your cart is empty.");
+      setError(t("paymentReview.emptyCart"));
       return;
     }
 
     if (!validateDelivery()) {
-      setError("Please complete your delivery information first.");
+      setError(t("paymentReview.completeDeliveryInfo"));
       return;
     }
 
@@ -266,14 +281,12 @@ export default function PaymentReview() {
     if (submitting) return;
 
     if (!receipt) {
-      setError("Please upload your payment receipt first.");
+      setError(t("paymentReview.uploadReceipt"));
       return;
     }
 
     if (!(receipt instanceof File)) {
-      setError(
-        "The selected receipt is not a valid file. Please upload it again.",
-      );
+      setError(t("paymentReview.invalidReceipt"));
       console.error("Invalid receipt:", receipt);
       return;
     }
@@ -284,12 +297,12 @@ export default function PaymentReview() {
     }
 
     if (!cartItems.length) {
-      setError("Your cart is empty.");
+      setError(t("paymentReview.emptyCart"));
       return;
     }
 
     if (!selectedGovernorate?.name) {
-      setError("Please select your governorate again.");
+      setError(t("paymentReview.selectGovernorate"));
       return;
     }
 
@@ -335,7 +348,7 @@ export default function PaymentReview() {
         setError(
           err.response?.data?.message ||
             err.response?.data?.error ||
-            "Something went wrong. Please try again.",
+            t("paymentReview.orderError"),
         );
       }
     } finally {
@@ -346,7 +359,7 @@ export default function PaymentReview() {
   if (productsLoading) {
     return (
       <main className="mx-auto max-w-[1240px] px-4 py-20 text-center">
-        Loading your order...
+        {t("paymentReview.loadingOrder")}
       </main>
     );
   }
@@ -354,9 +367,10 @@ export default function PaymentReview() {
   if (productsError) {
     return (
       <main className="mx-auto max-w-[1240px] px-4 py-20 text-center">
-        <p>Unable to load your products.</p>
+        <p>{t("paymentReview.productsError")}</p>
+
         <Link to="/cart" className="mt-4 inline-block text-[#f72568] underline">
-          Return to cart
+          {t("paymentReview.returnToCart")}
         </Link>
       </main>
     );
@@ -365,9 +379,10 @@ export default function PaymentReview() {
   if (!cartItems.length && !order) {
     return (
       <main className="mx-auto max-w-[1240px] px-4 py-20 text-center">
-        <h1 className="font-serif text-2xl">Your bag is empty</h1>
+        <h1 className="font-serif text-2xl">{t("paymentReview.emptyBag")}</h1>
+
         <Link to="/shop" className="mt-4 inline-block text-[#f72568] underline">
-          Explore fragrances
+          {t("paymentReview.exploreFragrances")}
         </Link>
       </main>
     );
@@ -381,17 +396,16 @@ export default function PaymentReview() {
         </div>
 
         <h1 className="mt-6 font-serif text-[30px]">
-          Thank you for your order!
+          {t("paymentReview.thankYou")}
         </h1>
 
         <p className="mt-3 text-[11px] text-[#777078]">
-          Your order has been submitted. Receipt verification is not connected
-          to the backend yet.
+          {t("paymentReview.orderSubmitted")}
         </p>
 
         {order.order_number && (
           <p className="mt-4 text-[13px] font-semibold">
-            Order number: {order.order_number}
+            {t("paymentReview.orderNumber")}: {order.order_number}
           </p>
         )}
 
@@ -399,7 +413,7 @@ export default function PaymentReview() {
           to="/account/orders"
           className="mt-7 inline-flex h-11 items-center justify-center rounded-full bg-[#f72568] px-8 text-[11px] text-white"
         >
-          View orders
+          {t("paymentReview.viewOrders")}
         </Link>
       </main>
     );
@@ -413,17 +427,19 @@ export default function PaymentReview() {
         <>
           <nav className="mt-6 text-[9px] text-[#888087]">
             <Link to="/cart" className="hover:underline">
-              Your cart
+              {t("paymentReview.yourCart")}
             </Link>
-            {" / Checkout"}
+            {" / "}
+            {t("paymentReview.checkout")}
           </nav>
 
           <header className="mt-3 border-b border-[#eae7e9] pb-4">
             <h1 className="font-serif text-[30px] font-medium md:text-[38px]">
-              Payment & review
+              {t("paymentReview.title")}
             </h1>
+
             <p className="mt-2 text-[11px] text-[#6d656c]">
-              Choose your payment amount and preferred transfer method.
+              {t("paymentReview.subtitle")}
             </p>
           </header>
 
@@ -433,21 +449,21 @@ export default function PaymentReview() {
 
               <section>
                 <h2 className="font-serif text-[20px]">
-                  Choose your payment amount
+                  {t("paymentReview.choosePaymentAmount")}
                 </h2>
 
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {[
                     {
                       id: "delivery",
-                      title: "Pay delivery only",
-                      description: "Pay for your order when it arrives.",
+                      title: t("paymentReview.deliveryOnly.title"),
+                      description: t("paymentReview.deliveryOnly.description"),
                       amount: deliveryFee,
                     },
                     {
                       id: "full",
-                      title: "Pay the full amount",
-                      description: "Nothing left to pay on delivery.",
+                      title: t("paymentReview.fullPayment.title"),
+                      description: t("paymentReview.fullPayment.description"),
                       amount: total,
                     },
                   ].map((option) => (
@@ -466,15 +482,18 @@ export default function PaymentReview() {
                         onChange={() => setPaymentAmount(option.id)}
                         className="mt-1 accent-[#f72568]"
                       />
+
                       <div>
                         <p className="text-[11px] font-semibold">
                           {option.title}
                         </p>
+
                         <p className="mt-1 text-[9px] text-[#888087]">
                           {option.description}
                         </p>
+
                         <p className="mt-2 text-[11px] font-semibold text-[#e52c68]">
-                          {egp(option.amount)} now
+                          {egp(option.amount)} {t("paymentReview.now")}
                         </p>
                       </div>
                     </label>
@@ -484,16 +503,16 @@ export default function PaymentReview() {
 
               <section>
                 <h2 className="font-serif text-[20px]">
-                  Choose your payment method
+                  {t("paymentReview.choosePaymentMethod")}
                 </h2>
 
                 <div className="mt-3 space-y-2">
-                  {PAYMENT_METHODS.map((method) => (
+                  {["instapay", "vodafone", "fawry"].map((method) => (
                     <PaymentOption
-                      key={method.id}
-                      method={method}
-                      selected={paymentMethod === method.id}
-                      onChange={() => setPaymentMethod(method.id)}
+                      key={method}
+                      method={{ id: method }}
+                      selected={paymentMethod === method}
+                      onChange={() => setPaymentMethod(method)}
                     />
                   ))}
                 </div>
@@ -513,7 +532,10 @@ export default function PaymentReview() {
                 onClick={continueToTransfer}
                 className="h-11 w-full rounded-xl bg-[#f72568] text-[10px] font-medium text-white transition hover:bg-[#df1758]"
               >
-                Continue to {selectedMethod.name}
+                {t("paymentReview.continueTo", {
+                  method: t(`paymentReview.methods.${selectedMethod}.name`),
+                })}
+
                 <ArrowUpRight size={13} className="ml-1 inline" />
               </button>
 
@@ -522,7 +544,7 @@ export default function PaymentReview() {
                 className="inline-flex items-center gap-1 text-[10px] text-[#777078]"
               >
                 <ChevronLeft size={13} />
-                Back to delivery
+                {t("paymentReview.backToDelivery")}
               </Link>
             </div>
 

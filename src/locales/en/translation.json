@@ -77,7 +77,7 @@
   "footerOurStory": "Our story",
   "footerMaterials": "Materials",
   "footerContact": "Contact",
-"footerCopyright": "Imported from Saudi Arabia.",
+  "footerCopyright": "Imported from Saudi Arabia.",
   "newsletterTitle": "Good scents, good company.",
   "newsletterDescription": "Brand discoveries, new arrivals and fragrance inspiration. Sent occasionally.",
   "newsletterEmailLabel": "Email address",
@@ -442,7 +442,7 @@
     "guestDescription": "Sign in to continue with checkout.",
     "signIn": "Sign in",
     "signInRequired": "Please sign in to continue with your order.",
-    
+
     "steps": {
       "contact": "Contact & delivery",
       "payment": "Payment & review",
@@ -493,18 +493,134 @@
     "total": "Total",
     "returnsAndPayment": "Easy 14-day returns. Cash on delivery available."
   },
-
+  "receiptUpload": {
+    "breadcrumb": "Your cart / Checkout / Upload receipt",
+    "title": "One last thing: your receipt.",
+    "subtitle": "Upload your {{method}} transfer receipt to continue.",
+    "receiptTitle": "Your transfer receipt",
+    "selected": "Selected",
+    "removeReceipt": "Remove receipt",
+    "previewAlt": "Payment receipt preview",
+    "changeImage": "Change image",
+    "dragDrop": "Drag & drop your receipt here",
+    "fileTypes": "JPG, PNG or WEBP · Maximum 10 MB",
+    "chooseImage": "Choose image",
+    "receiptHint": "Make sure the transaction amount, recipient and reference number are visible in your screenshot.",
+    "invalidFileType": "Please upload a JPG, PNG or WEBP image.",
+    "fileTooLarge": "Maximum file size is 10 MB.",
+    "submitting": "Submitting your order...",
+    "confirmOrder": "Upload receipt & confirm order",
+    "back": "Back to payment instructions",
+    "paymentSummary": "Payment summary",
+    "paymentMethod": "Payment method",
+    "amountTransferred": "Amount transferred",
+    "dueOnDelivery": "Due on delivery",
+    "orderTotal": "Order total",
+    "beforeUpload": "Before you upload",
+    "checkTransfer": "Make sure your transfer is completed.",
+    "checkAmount": "Check that the amount is correct.",
+    "checkReceipt": "Upload a clear and readable receipt."
+  },
+  "transferInstructions": {
+    "breadcrumb": "Your cart / Checkout / {{method}}",
+    "title": "A few taps, and it's yours.",
+    "subtitle": "Transfer using {{method}}, then upload your receipt.",
+    "amountToTransfer": "Amount to transfer",
+    "transferAmountHint": "Transfer this amount to complete your payment.",
+    "instapayAccount": "InstaPay account",
+    "vodafoneNumber": "Vodafone Cash number",
+    "fawryDetails": "Fawry payment details",
+    "unavailableDetails": "Payment details are currently unavailable.",
+    "loadingDetails": "Loading payment details...",
+    "copied": "Copied!",
+    "copyDetails": "Copy details",
+    "qrUnavailable": "QR code unavailable",
+    "transferInstructions": "Open your payment application and complete the transfer using the details above.",
+    "openMethod": "Open {{method}}",
+    "paymentPlan": "Your payment plan",
+    "transferNow": "Transfer now",
+    "dueOnDelivery": "Due on delivery",
+    "totalOrder": "Total order",
+    "madeTransfer": "I've made the transfer",
+    "changeMethod": "Change payment method",
+    "paymentSummary": "Payment summary",
+    "paymentMethod": "Payment method",
+    "payNow": "Pay now",
+    "payOnDelivery": "Pay on delivery",
+    "total": "Total",
+    "receiptReminder": "Keep your transaction receipt. You will need it in the next step."
+  },
+  "checkoutParts": {
+    "steps": {
+      "contactDelivery": "Contact & delivery",
+      "paymentReview": "Payment & review",
+      "confirmation": "Confirmation"
+    },
+    "guest": {
+      "signedIn": "You're signed in",
+      "accountReady": "Your account is ready for checkout."
+    },
+    "contact": {
+      "title": "Contact details",
+      "description": "Enter your contact and delivery details.",
+      "email": "Email address",
+      "phone": "Phone number",
+      "phonePlaceholder": "+20 100 123 4567",
+      "phoneValidation": "Enter a valid phone number, e.g. +20 100 123 4567"
+    },
+    "delivery": {
+      "title": "Delivery address",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "street": "Street address",
+      "apartment": "Apartment / Floor",
+      "area": "Area / District",
+      "city": "City / Governorate",
+      "country": "Country",
+      "note": "Delivery note (optional)",
+      "firstNamePlaceholder": "Salma",
+      "lastNamePlaceholder": "Hassan",
+      "streetPlaceholder": "18 El Nozha Street",
+      "apartmentPlaceholder": "Apartment 4, Floor 2",
+      "areaPlaceholder": "Heliopolis",
+      "notePlaceholder": "Building entrance beside the pharmacy.",
+      "loadingGovernorates": "Loading governorates...",
+      "governoratesError": "Unable to load governorates.",
+      "tryAgain": "Try again",
+      "selectGovernorate": "Select governorate",
+      "selectCountry": "Select country",
+      "egypt": "Egypt"
+    },
+    "deliveryOption": {
+      "legend": "Delivery option",
+      "standard": "Standard delivery",
+      "freeDelivery": "Free delivery is available for this governorate.",
+      "shippingTo": "Shipping to {{governorate}}.",
+      "selectGovernorate": "Select your governorate to calculate the delivery fee."
+    },
+    "orderSummary": {
+      "title": "Order summary",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "allPrices": "All prices in EGP",
+      "loading": "Loading products...",
+      "error": "Unable to load products. Please try again.",
+      "quantity": "Qty",
+      "subtotal": "Subtotal",
+      "promo": "Promo",
+      "delivery": "Delivery",
+      "total": "Total",
+      "returns": "Easy 14-day returns. Cash on delivery available."
+    },
+    "returnToCart": "Return to cart"
+  },
   "paymentReview": {
     "deliverTo": "Deliver to",
     "edit": "Edit",
-    "deliveryAddress": "Delivery address",
     "contact": "Contact",
     "standardDelivery": "Standard delivery",
     "customerDetails": "Customer details",
     "deliveryNote": "Delivery note",
-    "choosePayment": "Choose how to pay",
-    "cashOnDelivery": "Cash on delivery",
-    "payWhenArrives": "Pay when your order arrives",
     "orderSummary": "Order summary",
     "itemsCount": "{{count}} items",
     "allPricesEGP": "All prices in EGP",
@@ -512,31 +628,55 @@
     "productsError": "Unable to load products. Please try again.",
     "quantity": "Qty",
     "subtotal": "Subtotal",
-    "promo": "Promo",
+    "discount": "Discount",
     "delivery": "Delivery",
     "total": "Total",
     "easyReturns": "Easy 14-day returns.",
     "emptyCart": "Your cart is empty.",
     "completeDeliveryInfo": "Please complete your delivery information first.",
-    "orderError": "Unable to place your order. Please try again.",
+    "uploadReceipt": "Please upload your payment receipt first.",
+    "invalidReceipt": "The selected receipt is not a valid file. Please upload it again.",
+    "selectGovernorate": "Please select your governorate again.",
+    "orderError": "Something went wrong. Please try again.",
     "loadingOrder": "Loading your order...",
     "returnToCart": "Return to cart",
-    "emptyBag": "Your bag is empty.",
+    "emptyBag": "Your bag is empty",
     "exploreFragrances": "Explore fragrances",
     "yourCart": "Your cart",
     "checkout": "Checkout",
-    "orderConfirmation": "Order confirmation",
-    "paymentReview": "Payment & review",
-    "orderSubmitted": "Your order has been submitted successfully.",
-    "lastLook": "One last look. Make sure everything feels right.",
-    "thankYou": "Thank you!",
-    "orderReceived": "Your order has been received.",
-    "orderNumber": "Order number",
-    "viewOrders": "View my orders",
-    "placingOrder": "Placing your order...",
-    "placeOrder": "Place order — Pay {{total}} on delivery",
+    "title": "Payment & review",
+    "subtitle": "Choose your payment amount and preferred transfer method.",
+    "choosePaymentAmount": "Choose your payment amount",
+    "deliveryOnly": {
+      "title": "Pay delivery only",
+      "description": "Pay for your order when it arrives."
+    },
+    "fullPayment": {
+      "title": "Pay the full amount",
+      "description": "Nothing left to pay on delivery."
+    },
+    "now": "now",
+    "choosePaymentMethod": "Choose your payment method",
+    "methods": {
+      "instapay": {
+        "name": "InstaPay",
+        "description": "Transfer securely using InstaPay"
+      },
+      "vodafone": {
+        "name": "Vodafone Cash",
+        "description": "Pay using your mobile wallet"
+      },
+      "fawry": {
+        "name": "Fawry",
+        "description": "Complete your payment through Fawry"
+      }
+    },
+    "continueTo": "Continue to {{method}}",
     "backToDelivery": "Back to delivery",
-    "termsAgreement": "By placing your order, you agree to our terms and returns policy."
+    "thankYou": "Thank you for your order!",
+    "orderSubmitted": "Your order has been submitted. Receipt verification is not connected to the backend yet.",
+    "orderNumber": "Order number",
+    "viewOrders": "View orders"
   },
 
   "authModal": {
@@ -590,7 +730,6 @@
     }
   },
 
-
   "searchPage": {
     "breadcrumb": "Search",
     "title": "Find your signature.",
@@ -610,9 +749,5 @@
     "recommendSubtitle": "Fragrant favourites, thoughtfully chosen. A little inspiration while you look.",
     "shopAll": "Shop all",
     "noProducts": "No fragrances available right now."
-  
-}
-
-
-
+  }
 }
