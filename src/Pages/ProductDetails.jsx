@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -49,6 +49,58 @@ function ProductReviews({ product }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const sliderRef = useRef(null);
+
+  const slideReviews = (direction) => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+
+    const firstCard = slider.querySelector("article");
+    if (!firstCard) return;
+
+    const sliderStyles = window.getComputedStyle(slider);
+    const gap = Number.parseFloat(sliderStyles.columnGap) || 0;
+    const cardWidth = firstCard.getBoundingClientRect().width + gap;
+
+    slider.scrollBy({
+      left: direction * cardWidth,
+      behavior: "smooth",
+    });
+  };
+
+  useEffect(() => {
+    if (reviews.length < 2) return;
+
+    const slider = sliderRef.current;
+    if (!slider) return;
+
+    const autoSlide = window.setInterval(() => {
+      const firstCard = slider.querySelector("article");
+      if (!firstCard) return;
+
+      const sliderStyles = window.getComputedStyle(slider);
+      const gap = Number.parseFloat(sliderStyles.columnGap) || 0;
+      const cardWidth = firstCard.getBoundingClientRect().width + gap;
+
+      slider.scrollBy({
+        left: cardWidth,
+        behavior: "smooth",
+      });
+    }, 5000);
+
+    return () => window.clearInterval(autoSlide);
+  }, [reviews.length]);
+
+  const handleReviewsScroll = () => {
+    const slider = sliderRef.current;
+    if (!slider || reviews.length < 2) return;
+
+    const halfWidth = slider.scrollWidth / 2;
+
+    if (slider.scrollLeft >= halfWidth) {
+      slider.scrollLeft -= halfWidth;
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -172,60 +224,89 @@ function ProductReviews({ product }) {
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {reviews.map((review) => {
-            const customerName =
-              review.name ||
-              review.user?.name ||
-              review.customer_name ||
-              "Customer";
+        <div className="mt-6">
+          <div className="mb-4 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => slideReviews(-1)}
+              aria-label="Previous reviews"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#eae7e9] text-[#292329] transition-colors hover:border-[#f72568] hover:text-[#f72568]"
+            >
+              <span aria-hidden="true">←</span>
+            </button>
 
-            return (
-              <article
-                key={review.id}
-                className="rounded-2xl border border-[#f1e8ec] bg-white p-5"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="text-[12px] font-semibold text-[#292329]">
-                      {customerName}
-                    </p>
+            <button
+              type="button"
+              onClick={() => slideReviews(1)}
+              aria-label="Next reviews"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#eae7e9] text-[#292329] transition-colors hover:border-[#f72568] hover:text-[#f72568]"
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
 
-                    <p className="mt-1 text-[9px] text-[#888087]">
-                      {formatReviewDate(review.created_at, i18n.language)}
-                    </p>
+          <div
+            ref={sliderRef}
+            dir="ltr"
+            onScroll={handleReviewsScroll}
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-0"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
+            {[...reviews, ...reviews].map((review, index) => {
+              const customerName =
+                review.name ||
+                review.user?.name ||
+                review.customer_name ||
+                "Customer";
+
+              return (
+                <article
+                  key={`${review.id}-${index}`}
+                  dir={i18n.language?.startsWith("ar") ? "rtl" : "ltr"}
+                  className="w-[85%] min-w-[85%] snap-start rounded-2xl border border-[#f1e8ec] bg-white p-5 sm:w-[60%] sm:min-w-[60%] lg:w-[calc(50%-8px)] lg:min-w-[calc(50%-8px)]"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[12px] font-semibold text-[#292329]">
+                        {customerName}
+                      </p>
+
+                      <p className="mt-1 text-[9px] text-[#888087]">
+                        {formatReviewDate(review.created_at, i18n.language)}
+                      </p>
+                    </div>
+
+                    <div
+                      className="flex items-center gap-1"
+                      aria-label={`${review.rating} out of 5 stars`}
+                    >
+                      {Array.from({ length: 5 }).map((_, index) => (
+                        <Star
+                          key={index}
+                          size={13}
+                          strokeWidth={1.5}
+                          fill={
+                            index < Number(review.rating)
+                              ? "#f72568"
+                              : "transparent"
+                          }
+                          className={
+                            index < Number(review.rating)
+                              ? "text-[#f72568]"
+                              : "text-[#d8cdd2]"
+                          }
+                        />
+                      ))}
+                    </div>
                   </div>
 
-                  <div
-                    className="flex items-center gap-1"
-                    aria-label={`${review.rating} out of 5 stars`}
-                  >
-                    {Array.from({ length: 5 }).map((_, index) => (
-                      <Star
-                        key={index}
-                        size={13}
-                        strokeWidth={1.5}
-                        fill={
-                          index < Number(review.rating)
-                            ? "#f72568"
-                            : "transparent"
-                        }
-                        className={
-                          index < Number(review.rating)
-                            ? "text-[#f72568]"
-                            : "text-[#d8cdd2]"
-                        }
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <p className="mt-4 text-[11px] leading-[1.8] text-[#4a424a]">
-                  {review.comment}
-                </p>
-              </article>
-            );
-          })}
+                  <p className="mt-4 text-[11px] leading-[1.8] text-[#4a424a]">
+                    {review.comment}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
         </div>
       )}
     </section>

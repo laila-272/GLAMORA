@@ -30,7 +30,11 @@ export const getOrderById = async (orderId) => {
   return response.data?.data ?? response.data;
 };
 
-export const createOrder = async (checkoutData, cartItems) => {
+export const createOrder = async (
+  checkoutData,
+  cartItems,
+  receiptFile = null,
+) => {
   if (!checkoutData) {
     throw new Error("Checkout information is required.");
   }
@@ -83,10 +87,32 @@ export const createOrder = async (checkoutData, cartItems) => {
     governorate: checkoutData.city.trim(),
     note: checkoutData.note?.trim() || "",
     items,
-    payment_method: "cod",
+    payment_method:
+      checkoutData.paymentMethod || checkoutData.payment_method || "cod",
   };
 
-  const response = await api.post(ORDERS_ENDPOINT, payload, {
+  let requestData = payload;
+
+  if (receiptFile) {
+    const formData = new FormData();
+
+    Object.entries(payload).forEach(([key, value]) => {
+      if (key === "items") {
+        value.forEach((item, index) => {
+          formData.append(`items[${index}][product_id]`, item.product_id);
+          formData.append(`items[${index}][quantity]`, item.quantity);
+        });
+      } else {
+        formData.append(key, value);
+      }
+    });
+
+    formData.append("image", receiptFile);
+
+    requestData = formData;
+  }
+
+  const response = await api.post(ORDERS_ENDPOINT, requestData, {
     headers: getAuthHeaders(),
   });
 

@@ -336,7 +336,7 @@ export default function Navbar() {
       {/* Main bar + mega menu */}
       <div className="relative" onMouseLeave={hoverClose}>
         <div className="border-line bg-white">
-          <div className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8 lg:h-16 lg:px-[6.3%]">
+          <div className="mx-auto grid h-14 max-w-[1740px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8 lg:h-16 lg:px-[6.3%]">
             {/* Left */}
             <div className="flex items-center">
               <button

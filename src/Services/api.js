@@ -5,7 +5,6 @@ export const GUEST_TOKEN_KEY = "glamora_guest_token";
 const api = axios.create({
   baseURL: "https://verdant-olive-crow-31.hostingersite.com/api",
   headers: {
-    "Content-Type": "application/json",
     Accept: "application/json",
   },
 });
@@ -31,17 +30,26 @@ export const saveGuestToken = (guestToken) => {
 // Attach the correct token to every API request.
 api.interceptors.request.use((config) => {
   const language = localStorage.getItem("glamora-language") || "en";
-console.log("API Request Language:", language);
+
   const authHeaders = getAuthHeaders();
   const guestHeaders = getGuestHeaders();
 
   config.headers = {
     ...config.headers,
+    Accept: "application/json",
     "Accept-Language": language,
     ...authHeaders,
     ...(!authHeaders.Authorization ? guestHeaders : {}),
   };
 
+  // Let Axios/browser set the correct Content-Type.
+  // This is important for FormData uploads.
+  if (config.data instanceof FormData) {
+    delete config.headers["Content-Type"];
+    delete config.headers["content-type"];
+  }
+
   return config;
 });
+
 export default api;

@@ -74,7 +74,40 @@ export default function Home() {
   const brandsSliderRef = useRef(null);
   const brandCardRefs = useRef([]);
   const [brandIndex, setBrandIndex] = useState(0);
+  useEffect(() => {
+    if (brands.length <= 1) return;
 
+    const slider = brandsSliderRef.current;
+    if (!slider) return;
+
+    const interval = setInterval(() => {
+      const cards = slider.children;
+
+      if (!cards.length) return;
+
+      const firstCard = cards[0];
+      const secondCard = cards[1];
+
+      if (!secondCard) return;
+
+      const cardWidth = secondCard.offsetLeft - firstCard.offsetLeft;
+      const maxScroll = slider.scrollWidth - slider.clientWidth;
+
+      if (slider.scrollLeft >= maxScroll - 5) {
+        slider.scrollTo({
+          left: 0,
+          behavior: "smooth",
+        });
+      } else {
+        slider.scrollBy({
+          left: cardWidth,
+          behavior: "smooth",
+        });
+      }
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [brands.length]);
   useEffect(() => {
     const fetchHomeData = async () => {
       try {
@@ -227,18 +260,14 @@ export default function Home() {
 
       {/* Categories */}
       <section className="bg-white px-5 py-10 sm:px-8 md:py-12">
-        <div className="mx-auto flex max-w-[1300px] flex-wrap justify-center gap-x-4 gap-y-8">
+        <div className="mx-auto flex max-w-[1300px] flex-nowrap justify-center gap-3 sm:gap-6">
           {genders.map((gender, idx) => (
-            <Reveal
-              key={gender.id}
-              delay={idx * 90}
-              className="w-[calc((100%-16px)/2)] sm:w-[calc((100%-48px)/3)] md:w-[calc((100%-64px)/3)]"
-            >
+            <Reveal key={gender.id} delay={idx * 90} className="min-w-0 flex-1">
               <Link
                 to={`/genders/${gender.id}`}
                 className="group flex flex-col items-center"
               >
-                <div className="flex h-[160px] w-full items-center justify-center sm:h-[200px] md:h-[240px]">
+                <div className="flex h-[120px] w-full items-center justify-center sm:h-[200px] md:h-[240px]">
                   <img
                     src={gender.image}
                     alt={gender.name}
@@ -246,7 +275,7 @@ export default function Home() {
                   />
                 </div>
 
-                <span className="mt-3 font-serif text-[15px] transition-colors duration-300 group-hover:text-[#f4256b] sm:mt-4 sm:text-[16px]">
+                <span className="mt-3 text-center font-serif text-[12px] transition-colors duration-300 group-hover:text-[#f4256b] sm:mt-4 sm:text-[16px]">
                   {t(gender.name.toLowerCase(), {
                     defaultValue: gender.name,
                   })}
@@ -411,8 +440,6 @@ export default function Home() {
       )}
 
       {/* Our Brands Slider */}
-
-      {/* Our Brands Slider */}
       <section className="bg-[#f8f4f0] px-5 py-12 sm:px-8 md:px-10 md:py-16">
         <div className="mx-auto max-w-[1180px]">
           {/* Section Header */}
@@ -439,11 +466,12 @@ export default function Home() {
           <div className="relative">
             <div
               ref={brandsSliderRef}
+              dir="ltr"
               className="
-                flex snap-x snap-mandatory gap-4 overflow-y-hidden  overflow-x-auto scroll-smooth
-                
-                sm:gap-6
-              "
+    flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden
+    scroll-smooth scrollbar-hide
+    sm:gap-6
+  "
               style={{
                 scrollbarWidth: "none",
                 msOverflowStyle: "none",

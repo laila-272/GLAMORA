@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import AccountLayout from "./AccountLayout";
 import Modal from "./Modal";
 import { useAccount } from "../../Context/AccountContext.jsx";
+import { useAuth } from "../../Context/AuthContext.jsx";
 import { egp } from "../../Context/CartContext.jsx";
 import { getOrderById } from "../../Services/OrdersService.js";
 import api from "../../Services/api.js";
@@ -65,9 +66,7 @@ function getProductName(item, language) {
 
 function ProductReview({ item }) {
   const { i18n } = useTranslation();
-
-  const existingReview =
-    item.review || item.user_review || item.reviews?.[0] || null;
+  const { user } = useAuth();
 
   const productId = item.product_id ?? item.product?.id;
 
@@ -77,28 +76,35 @@ function ProductReview({ item }) {
   // Use the selected language for display only.
   const displayProductName = getProductName(item, i18n.language);
 
+  const currentUserId = user?.id;
+  const currentUserName = String(user?.name || user?.username || "")
+    .trim()
+    .toLowerCase();
+
   const [isOpen, setIsOpen] = useState(false);
-  const [rating, setRating] = useState(existingReview?.rating || 0);
+  const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
-  const [comment, setComment] = useState(existingReview?.comment || "");
+  const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [fetchingReview, setFetchingReview] = useState(true);
   const [error, setError] = useState("");
+  const [submittedReview, setSubmittedReview] = useState(null);
 
-  const [submittedReview, setSubmittedReview] = useState(
-    existingReview
-      ? {
-          rating: Number(existingReview.rating) || 0,
-          comment: existingReview.comment || "",
-        }
-      : null,
-  );
-
-  // Fetch saved review when the component mounts.
+  // Find only the review submitted by the currently authenticated user.
   useEffect(() => {
     let cancelled = false;
 
     const fetchReview = async () => {
+      setFetchingReview(true);
+      setSubmittedReview(null);
+      setRating(0);
+      setComment("");
+
+      if (!user) {
+        setFetchingReview(false);
+        return;
+      }
+
       try {
         const response = await api.get("/reviews");
         const payload = response.data;
@@ -111,18 +117,49 @@ function ProductReview({ item }) {
               ? payload.reviews
               : Array.isArray(payload?.data?.data)
                 ? payload.data.data
-                : [];
+                : payload && typeof payload === "object" && payload.id
+                  ? [payload]
+                  : [];
 
         const matchingReview = reviews.find((review) => {
+          if (
+            review.review_type &&
+            String(review.review_type).toLowerCase() !== "product"
+          ) {
+            return false;
+          }
+
+          const reviewProductId =
+            review.product_id ??
+            (typeof review.product === "object" ? review.product?.id : null);
+
           const reviewProductName =
             typeof review.product === "string"
               ? review.product
               : review.product?.name || review.product_name || "";
 
-          return (
-            String(reviewProductName).trim().toLowerCase() ===
-            String(productName).trim().toLowerCase()
-          );
+          const matchesProduct =
+            productId != null && reviewProductId != null
+              ? String(reviewProductId) === String(productId)
+              : String(reviewProductName).trim().toLowerCase() ===
+                String(productName).trim().toLowerCase();
+
+          if (!matchesProduct) return false;
+
+          const reviewUserId = review.user_id ?? review.user?.id;
+
+          // Prefer IDs whenever the API provides them.
+          if (currentUserId != null && reviewUserId != null) {
+            return String(reviewUserId) === String(currentUserId);
+          }
+
+          const reviewUserName = String(
+            review.name || review.user?.name || review.username || "",
+          )
+            .trim()
+            .toLowerCase();
+
+          return Boolean(currentUserName && reviewUserName === currentUserName);
         });
 
         if (!cancelled && matchingReview) {
@@ -149,7 +186,7 @@ function ProductReview({ item }) {
     return () => {
       cancelled = true;
     };
-  }, [productId, productName]);
+  }, [productId, productName, currentUserId, currentUserName, user]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
