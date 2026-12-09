@@ -76,6 +76,10 @@ export default function Footer() {
     (section) => section.key === "footer_3",
   );
 
+  const copyrightSection = settings?.story_sections?.find(
+    (section) => section.key === "footer_4",
+  );
+
   const actionLinks = [
     settings?.instagram && {
       label: "Instagram",
@@ -228,10 +232,14 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-7 text-start md:mt-16 md:border-t md:border-white/15 md:pt-5">
+        <div className="mt-7 flex items-center text-start md:mt-16 md:border-t md:border-white/15 md:pt-5">
+          {copyrightSection?.description && (
+            <p className="text-[10px] text-[#A9A5A1]">
+              {copyrightSection.description}
+            </p>
+          )}
           <p className="text-[11px] text-[#A9A5A1]">
-            © {new Date().getFullYear()} {settings?.name || "GLAMORA"}.{" "}
-            {t("footerCopyright")}
+            {copyrightSection?.title}
           </p>
         </div>
       </div>

@@ -507,7 +507,7 @@ export default function PaymentReview() {
                 </h2>
 
                 <div className="mt-3 space-y-2">
-                  {["instapay", "vodafone", "fawry"].map((method) => (
+                  {["instapay", "vodafone"].map((method) => (
                     <PaymentOption
                       key={method}
                       method={{ id: method }}

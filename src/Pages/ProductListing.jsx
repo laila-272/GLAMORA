@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Heart, ChevronDown, SlidersHorizontal } from "lucide-react";
@@ -76,10 +75,12 @@ export default function ProductListing({
 
   const { isSaved, toggleSaved } = useAccount();
 
-  // Show active products only.
+  // Keep all products visible, including inactive (sold-out) products.
+  // Active products are still used to build filter options and price ranges.
+  const allItems = useMemo(() => items, [items]);
   const activeItems = useMemo(
-    () => items.filter((product) => product.is_active === true),
-    [items],
+    () => allItems.filter((product) => product.is_active === true),
+    [allItems],
   );
 
   // Maximum price based on active products from the API.
@@ -118,9 +119,7 @@ export default function ProductListing({
   const genderOptions = useMemo(() => {
     const uniqueGenders = [
       ...new Set(
-        activeItems
-          .map((product) => product.gender?.trim())
-          .filter(Boolean),
+        activeItems.map((product) => product.gender?.trim()).filter(Boolean),
       ),
     ];
 
@@ -168,7 +167,7 @@ export default function ProductListing({
   }, [activeItems]);
 
   const shown = useMemo(() => {
-    const list = activeItems.filter(
+    const list = allItems.filter(
       (product) =>
         (!brand || String(product.brand_id) === brand) &&
         (!gender ||
@@ -194,7 +193,7 @@ export default function ProductListing({
     }
 
     return sorted;
-  }, [activeItems, brand, gender, size, maxPrice, families, sort]);
+  }, [allItems, brand, gender, size, maxPrice, families, sort]);
 
   const clear = () => {
     setBrand("");
@@ -406,6 +405,7 @@ export default function ProductListing({
               {shown.map((product) => {
                 const liked = isSaved(product.id);
                 const href = productHref?.(product);
+                const isSoldOut = product.is_active === false;
 
                 const mainImage = product.images?.find(
                   (image) => image.is_active && image.purpose === "main",
@@ -413,14 +413,22 @@ export default function ProductListing({
 
                 const body = (
                   <>
-                    <div className="flex h-[210px] items-end justify-center px-4 pt-10 md:h-[250px]">
+                    <div className="relative flex h-[210px] items-end justify-center px-4 pt-10 md:h-[250px]">
                       {mainImage?.path && (
                         <img
                           src={getImageUrl(mainImage.path)}
                           alt={mainImage.alt_text ?? ""}
                           loading="lazy"
-                          className="max-h-full max-w-full object-contain"
+                          className={`max-h-full max-w-full object-contain ${
+                            isSoldOut ? "opacity-50 " : ""
+                          }`}
                         />
+                      )}
+
+                      {isSoldOut && (
+                        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#f0d5e0] bg-[#faedf2]/95 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#a8798e] shadow-sm">
+                          {t("productDetails.soldOut")}
+                        </span>
                       )}
                     </div>
 

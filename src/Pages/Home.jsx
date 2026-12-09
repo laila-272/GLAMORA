@@ -238,7 +238,6 @@ export default function Home() {
               >
                 {t("shopNewArrivals")}
               </a>
-
               <a
                 href="/shop"
                 className="

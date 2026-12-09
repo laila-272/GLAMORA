@@ -354,6 +354,8 @@
     "footerNote": "Your supplied email is the contact detail for this question. No brand email address or phone number is assumed."
   },
   "productDetails": {
+    
+    "soldOut": "Sold Out",
     "sale": "SALE",
     "breadcrumb": "Breadcrumb",
     "home": "Home",

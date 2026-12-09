@@ -142,7 +142,7 @@ export default function TransferInstructions({
               </button>
             </div>
 
-            <div className="flex h-[135px] w-[135px] shrink-0 items-center justify-center border border-dashed border-[#e6b7c8] bg-[#fff7fa] p-3">
+            {/* <div className="flex h-[135px] w-[135px] shrink-0 items-center justify-center border border-dashed border-[#e6b7c8] bg-[#fff7fa] p-3">
               <div className="text-center">
                 <ImagePlus size={25} className="mx-auto text-[#e6a1b9]" />
 
@@ -150,7 +150,7 @@ export default function TransferInstructions({
                   {t("transferInstructions.qrUnavailable")}
                 </p>
               </div>
-            </div>
+            </div> */}
           </div>
 
           <p className="mt-4 text-[9px] leading-relaxed text-[#888087]">

@@ -397,6 +397,7 @@ function Details({ product: p }) {
   const { t, i18n } = useTranslation();
 
   const isArabic = i18n.language?.startsWith("ar");
+  const isSoldOut = p.is_active === false;
 
   const images = Array.isArray(p.images) ? p.images : [];
 
@@ -443,6 +444,8 @@ function Details({ product: p }) {
   }, [notice]);
 
   const addToCart = async () => {
+    if (isSoldOut) return;
+
     setNotice("");
     setAdded(false);
 
@@ -463,6 +466,8 @@ function Details({ product: p }) {
   };
 
   const buyNow = async () => {
+    if (isSoldOut) return;
+
     setNotice("");
     setAdded(false);
 
@@ -523,12 +528,12 @@ function Details({ product: p }) {
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.45fr_1fr] lg:gap-12">
         {/* Gallery */}
         <div>
-          <div className="flex h-[360px] items-center justify-center md:h-[clamp(420px,42vw,620px)]">
+          <div className="relative flex h-[360px] items-center justify-center md:h-[clamp(420px,42vw,620px)]">
             {gallery[active]?.path && (
               <img
                 src={getImageUrl(gallery[active].path)}
                 alt={gallery[active].alt_text ?? p.name}
-                className="max-h-full max-w-full object-contain"
+                className="max-h-full max-w-full object-contain transition-all duration-300"
               />
             )}
           </div>
@@ -645,18 +650,24 @@ function Details({ product: p }) {
           <button
             type="button"
             onClick={addToCart}
-            className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#292329] bg-white text-[10px] font-semibold uppercase tracking-[1.5px] text-[#292329] transition-all duration-300 hover:border-[#f32970] hover:bg-[#fff7fa] hover:text-[#f32970]"
+            disabled={isSoldOut}
+            className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#292329] bg-white text-[10px] font-semibold uppercase tracking-[1.5px] text-[#292329] transition-all duration-300 hover:border-[#f32970] hover:bg-[#fff7fa] hover:text-[#f32970] disabled:cursor-not-allowed disabled:border-[#eae7e9] disabled:bg-[#f5f3f4] disabled:text-[#888087] disabled:hover:border-[#eae7e9] disabled:hover:bg-[#f5f3f4] disabled:hover:text-[#888087]"
           >
             <ShoppingBag size={15} strokeWidth={1.6} />
-            {t("productDetails.addToCart")}
+            {isSoldOut
+              ? t("productDetails.soldOut")
+              : t("productDetails.addToCart")}
           </button>
 
           <button
             type="button"
             onClick={buyNow}
-            className="mt-2.5 h-11 w-full rounded-full bg-[#f32970] text-[10px] font-semibold uppercase tracking-[1.5px] text-white transition-all duration-300 hover:bg-[#d91e60]"
+            disabled={isSoldOut}
+            className="mt-2.5 h-11 w-full rounded-full bg-[#f32970] text-[10px] font-semibold uppercase tracking-[1.5px] text-white transition-all duration-300 hover:bg-[#d91e60] disabled:cursor-not-allowed disabled:bg-[#bdb8bb] disabled:hover:bg-[#bdb8bb]"
           >
-            {t("productDetails.buyNow")}
+            {isSoldOut
+              ? t("productDetails.soldOut")
+              : t("productDetails.buyNow")}
           </button>
 
           {/* Add to Cart Feedback */}
