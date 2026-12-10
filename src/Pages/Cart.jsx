@@ -41,6 +41,7 @@ export default function Cart() {
 
   const [code, setCode] = useState("");
   const [feedback, setFeedback] = useState(null);
+  const [stockFeedback, setStockFeedback] = useState({});
 
   const n = cartItems.length;
 
@@ -67,6 +68,51 @@ export default function Cart() {
   const onRemovePromo = () => {
     removePromo();
     setFeedback(null);
+  };
+
+  const handleIncreaseQuantity = async (item) => {
+    const stock = Number(item.stock);
+
+    // Show a message when the requested quantity exceeds stock.
+    if (
+      item.stock !== undefined &&
+      item.stock !== null &&
+      item.stock !== "" &&
+      Number.isFinite(stock) &&
+      item.qty >= stock
+    ) {
+      setStockFeedback((current) => ({
+        ...current,
+        [item.key]: t("cartPage.stockLimit", { stock }),
+      }));
+
+      return;
+    }
+
+    setStockFeedback((current) => ({
+      ...current,
+      [item.key]: "",
+    }));
+
+    const updated = await updateQuantity(item.key, item.qty + 1);
+
+    if (!updated) {
+      setStockFeedback((current) => ({
+        ...current,
+        [item.key]: t("cartPage.stockUpdateError"),
+      }));
+    }
+  };
+
+  const handleDecreaseQuantity = async (item) => {
+    if (item.qty <= 1) return;
+
+    setStockFeedback((current) => ({
+      ...current,
+      [item.key]: "",
+    }));
+
+    await updateQuantity(item.key, item.qty - 1);
   };
 
   return (
@@ -177,7 +223,7 @@ export default function Cart() {
                         <button
                           type="button"
                           aria-label={t("cartPage.decreaseQuantity")}
-                          onClick={() => updateQuantity(item.key, item.qty - 1)}
+                          onClick={() => handleDecreaseQuantity(item)}
                           disabled={item.qty <= 1}
                           className="disabled:opacity-30"
                         >
@@ -191,11 +237,20 @@ export default function Cart() {
                         <button
                           type="button"
                           aria-label={t("cartPage.increaseQuantity")}
-                          onClick={() => updateQuantity(item.key, item.qty + 1)}
+                          onClick={() => handleIncreaseQuantity(item)}
                         >
                           <Plus size={11} />
                         </button>
                       </div>
+
+                      {stockFeedback[item.key] && (
+                        <p
+                          role="alert"
+                          className="mt-2 max-w-[280px] text-[10px] leading-relaxed text-[#f32970]"
+                        >
+                          {stockFeedback[item.key]}
+                        </p>
+                      )}
                     </div>
 
                     <button
@@ -273,7 +328,7 @@ export default function Cart() {
             </div>
 
             {/* Promo code */}
-            {/* <div className="mt-6">
+            <div className="mt-6">
               <label htmlFor="promo" className="text-[11px] font-medium">
                 {t("cartPage.promoCode")}
               </label>
@@ -328,7 +383,7 @@ export default function Cart() {
                   </button>
                 )}
               </p>
-            </div> */}
+            </div>
 
             <button
               type="button"

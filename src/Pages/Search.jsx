@@ -23,11 +23,12 @@ function getProductPrice(product) {
   return Number(product.sale_price ?? product.original_price);
 }
 
-function ProductCard({ product }) {
+function ProductCard({ product, t }) {
   const { isSaved, toggleSaved } = useAccount();
 
   const liked = isSaved(product.id);
   const image = getProductImage(product);
+  const isSoldOut = product.is_active === false;
 
   return (
     <article className="relative">
@@ -49,18 +50,36 @@ function ProductCard({ product }) {
       </button>
 
       <Link to={`/product/${product.id}`} className="block">
-        <div className="flex h-[260px] items-end justify-center px-4 pt-8 md:h-[340px]">
+        <div className="relative flex h-[260px] items-end justify-center px-4 pt-8 md:h-[340px]">
           {image?.path ? (
-            <img
-              src={image.path}
-              alt={image.alt_text || product.name}
-              className="max-h-full max-w-full object-contain"
-              loading="lazy"
-            />
+            <div className="relative flex h-[260px] items-end justify-center px-4 pt-8 md:h-[340px]">
+              {image?.path && (
+                <img
+                  src={image.path}
+                  alt={image.alt_text || product.name}
+                  loading="lazy"
+                  className={`max-h-full max-w-full object-contain ${
+                    isSoldOut ? "opacity-50" : ""
+                  }`}
+                />
+              )}
+
+              {isSoldOut && (
+                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#f0d5e0] bg-[#faedf2]/95 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#a8798e] shadow-sm">
+                  {t("productDetails.soldOut")}
+                </span>
+              )}
+            </div>
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-[#f8f5f6] text-[11px] text-[#888087]">
               Image unavailable
             </div>
+          )}
+
+          {isSoldOut && (
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#f0d5e0] bg-[#faedf2]/95 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#a8798e] shadow-sm">
+              {t("productDetails.soldOut")}
+            </span>
           )}
         </div>
 
@@ -299,7 +318,7 @@ export default function Search() {
               ) : (
                 <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3">
                   {products.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <ProductCard key={product.id} product={product} t={t} />
                   ))}
                 </div>
               )}
@@ -337,7 +356,7 @@ export default function Search() {
             ) : (
               <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3">
                 {recommended.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard key={product.id} product={product} t={t} />
                 ))}
               </div>
             )}

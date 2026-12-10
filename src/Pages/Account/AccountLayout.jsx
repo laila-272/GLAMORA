@@ -173,7 +173,7 @@ export default function AccountLayout({ current, title, subtitle, children }) {
                 : t("accountLayout.signOut")}
             </button>
 
-            <div className="flex items-center gap-2 lg:mt-3 lg:block">
+            {/* <div className="flex items-center gap-2 lg:mt-3 lg:block">
               <p className="text-[#6d656c]">{t("accountLayout.needHelp")}</p>
 
               <Link
@@ -182,7 +182,7 @@ export default function AccountLayout({ current, title, subtitle, children }) {
               >
                 {t("accountLayout.visitHelp")} →
               </Link>
-            </div>
+            </div> */}
           </div>
         </aside>
 

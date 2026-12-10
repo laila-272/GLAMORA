@@ -581,7 +581,7 @@ export default function Home() {
       </section>
 
       <TestimonialsSection />
-      <Newsletter />
+      {/* <Newsletter /> */}
     </main>
   );
 }

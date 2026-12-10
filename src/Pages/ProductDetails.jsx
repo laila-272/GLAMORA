@@ -328,11 +328,14 @@ export default function ProductDetails() {
       try {
         setLoading(true);
         setError("");
+        setProduct(null);
 
+        // Keep the existing products request so inactive products
+        // continue to display exactly as before.
         const products = await getProducts();
 
         const foundProduct = products.find(
-          (item) => String(item.id) === productId,
+          (item) => String(item.id) === String(productId),
         );
 
         if (!foundProduct) {
@@ -342,8 +345,38 @@ export default function ProductDetails() {
           return;
         }
 
+        // Try to get the latest product details, including stock.
+        // If this request fails, keep displaying the product
+        // returned by getProducts instead of showing a load error.
+        let finalProduct = foundProduct;
+
+        try {
+          const detailsResponse = await api.get(`/products/${productId}`);
+
+          const detailsProduct =
+            detailsResponse.data?.data?.product ||
+            detailsResponse.data?.data ||
+            detailsResponse.data?.product ||
+            detailsResponse.data;
+
+          if (
+            detailsProduct &&
+            String(detailsProduct.id) === String(productId)
+          ) {
+            finalProduct = {
+              ...foundProduct,
+              ...detailsProduct,
+            };
+          }
+        } catch (detailsError) {
+          console.warn(
+            "Could not fetch additional product details:",
+            detailsError,
+          );
+        }
+
         if (!cancelled) {
-          setProduct(foundProduct);
+          setProduct(finalProduct);
         }
       } catch (err) {
         console.error("Failed to fetch product:", err);
@@ -397,7 +430,18 @@ function Details({ product: p }) {
   const { t, i18n } = useTranslation();
 
   const isArabic = i18n.language?.startsWith("ar");
-  const isSoldOut = p.is_active === false;
+
+  // Check stock only when the backend actually sends a valid stock value.
+  const hasStock =
+    p.stock !== undefined &&
+    p.stock !== null &&
+    p.stock !== "" &&
+    Number.isFinite(Number(p.stock));
+
+  const stock = hasStock ? Math.max(0, Number(p.stock)) : null;
+
+  // Keep the existing inactive behavior and add the stock condition.
+  const isSoldOut = p.is_active === false || (hasStock && stock <= 0);
 
   const images = Array.isArray(p.images) ? p.images : [];
 
@@ -424,8 +468,20 @@ function Details({ product: p }) {
   const { isSaved, toggleSaved } = useAccount();
   const wish = isSaved(p.id);
 
-  const { addToCart: addLine } = useCart();
+  const { addToCart: addLine, cartItems } = useCart();
   const navigate = useNavigate();
+
+  // Get the quantity of this product already in the cart.
+  const existingCartItem = cartItems.find(
+    (item) => String(item.product_id) === String(p.id),
+  );
+
+  const alreadyInCartQty = Number(existingCartItem?.qty) || 0;
+
+  // Calculate how many additional pieces can still be added.
+  const remainingStock = hasStock
+    ? Math.max(0, stock - alreadyInCartQty)
+    : null;
 
   const categoryLabel = typeof p.type === "string" ? p.type : "";
 
@@ -443,16 +499,54 @@ function Details({ product: p }) {
     return () => clearTimeout(timer);
   }, [notice]);
 
-  const addToCart = async () => {
-    if (isSoldOut) return;
+ const showStockLimitMessage = () => {
+   setNotice(
+     t("productDetails.stockLimit", {
+       stock,
+       alreadyInCart: alreadyInCartQty,
+       remaining: remainingStock,
+     }),
+   );
+   setAdded(false);
+ };
+
+  const increaseQuantity = () => {
+    if (hasStock && qty >= remainingStock) {
+      showStockLimitMessage();
+      return;
+    }
 
     setNotice("");
     setAdded(false);
 
-    const addedSuccessfully = await addLine(p.id, { qty });
+    setQty((currentQty) =>
+      hasStock ? Math.min(currentQty + 1, remainingStock) : currentQty + 1,
+    );
+  };
+
+  const addToCart = async () => {
+    if (isSoldOut) return;
+
+    if (hasStock && qty > remainingStock) {
+      showStockLimitMessage();
+      return;
+    }
+
+    setNotice("");
+    setAdded(false);
+
+    const addedSuccessfully = await addLine(p.id, {
+      qty,
+      stock,
+    });
 
     if (!addedSuccessfully) {
-      setNotice(t("productDetails.addError"));
+      // Recheck the cart in case its quantity changed.
+      setNotice(
+        t("productDetails.stockOrAddError", {
+          stock,
+        }),
+      );
       return;
     }
 
@@ -468,15 +562,27 @@ function Details({ product: p }) {
   const buyNow = async () => {
     if (isSoldOut) return;
 
+    if (hasStock && qty > remainingStock) {
+      showStockLimitMessage();
+      return;
+    }
+
     setNotice("");
     setAdded(false);
 
-    const addedSuccessfully = await addLine(p.id, { qty });
+    const addedSuccessfully = await addLine(p.id, {
+      qty,
+      stock,
+    });
 
     if (addedSuccessfully) {
       navigate("/checkout");
     } else {
-      setNotice(t("productDetails.addError"));
+      setNotice(
+        t("productDetails.stockOrAddError", {
+          stock,
+        }),
+      );
     }
   };
 
@@ -533,8 +639,16 @@ function Details({ product: p }) {
               <img
                 src={getImageUrl(gallery[active].path)}
                 alt={gallery[active].alt_text ?? p.name}
-                className="max-h-full max-w-full object-contain transition-all duration-300"
+                className={`max-h-full max-w-full object-contain transition-all duration-300 ${
+                  isSoldOut ? "opacity-50" : ""
+                }`}
               />
+            )}
+
+            {isSoldOut && (
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#f0d5e0] bg-[#faedf2]/95 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#a8798e] shadow-sm">
+                {t("productDetails.soldOut")}
+              </span>
             )}
           </div>
 
@@ -599,12 +713,21 @@ function Details({ product: p }) {
             {categoryLabel || t("productDetails.notAvailable")}
           </p>
 
+          <p className="mt-5 text-[10px]">
+            {t("stock")}: {stock ?? "N/A"}
+          </p>
+
           <div className="mt-6 flex items-center justify-between">
             <div className="flex h-9 w-[104px] items-center justify-between rounded-full border border-[#eae7e9] px-3">
               <button
                 type="button"
                 aria-label={t("productDetails.decreaseQuantity")}
-                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                disabled={isSoldOut}
+                onClick={() => {
+                  setQty((q) => Math.max(1, q - 1));
+                  setNotice("");
+                  setAdded(false);
+                }}
               >
                 <Minus size={11} />
               </button>
@@ -616,7 +739,8 @@ function Details({ product: p }) {
               <button
                 type="button"
                 aria-label={t("productDetails.increaseQuantity")}
-                onClick={() => setQty((q) => q + 1)}
+                disabled={isSoldOut}
+                onClick={increaseQuantity}
               >
                 <Plus size={11} />
               </button>
@@ -654,9 +778,7 @@ function Details({ product: p }) {
             className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#292329] bg-white text-[10px] font-semibold uppercase tracking-[1.5px] text-[#292329] transition-all duration-300 hover:border-[#f32970] hover:bg-[#fff7fa] hover:text-[#f32970] disabled:cursor-not-allowed disabled:border-[#eae7e9] disabled:bg-[#f5f3f4] disabled:text-[#888087] disabled:hover:border-[#eae7e9] disabled:hover:bg-[#f5f3f4] disabled:hover:text-[#888087]"
           >
             <ShoppingBag size={15} strokeWidth={1.6} />
-            {isSoldOut
-              ? t("productDetails.soldOut")
-              : t("productDetails.addToCart")}
+            {t("productDetails.addToCart")}
           </button>
 
           <button
@@ -665,9 +787,7 @@ function Details({ product: p }) {
             disabled={isSoldOut}
             className="mt-2.5 h-11 w-full rounded-full bg-[#f32970] text-[10px] font-semibold uppercase tracking-[1.5px] text-white transition-all duration-300 hover:bg-[#d91e60] disabled:cursor-not-allowed disabled:bg-[#bdb8bb] disabled:hover:bg-[#bdb8bb]"
           >
-            {isSoldOut
-              ? t("productDetails.soldOut")
-              : t("productDetails.buyNow")}
+            {t("productDetails.buyNow")}
           </button>
 
           {/* Add to Cart Feedback */}

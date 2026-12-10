@@ -38,14 +38,6 @@ const getMainImage = (images = []) => {
   );
 };
 
-const formatPrice = (price) => {
-  const value = Number(price);
-
-  if (!Number.isFinite(value)) return "";
-
-  return `EGP ${value.toLocaleString("en-US")}`;
-};
-
 const normalizeType = (rawType) => {
   const value = String(rawType ?? "")
     .trim()
@@ -98,11 +90,13 @@ const mapProduct = (product) => {
     image: getImageUrl(image?.path || image?.url || ""),
     alt: image?.alt_text || product.name,
     type: normalizeType(product.type),
+    isSoldOut: product.is_active === false,
   };
 };
 
 export default function Categories() {
   const { t, i18n } = useTranslation();
+
   const [activeKey, setActiveKey] = useState("all");
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -131,9 +125,7 @@ export default function Categories() {
             : [];
 
         const mappedProducts = productList
-          .filter(
-            (product) => product && product.id && product.is_active !== false,
-          )
+          .filter((product) => product && product.id)
           .map(mapProduct);
 
         if (!controller.signal.aborted) {

@@ -204,13 +204,44 @@ export function CartProvider({ children }) {
 
   // POST /cart/items
   const addToCart = useCallback(
-    async (productId, { qty = 1 } = {}) => {
+    async (productId, { qty = 1, stock } = {}) => {
       try {
+        const quantity = Math.max(1, Math.floor(Number(qty)) || 1);
+
+        const existingItem = cart?.items?.find(
+          (item) => String(item.product_id) === String(productId),
+        );
+
+        const currentQuantity = Number(existingItem?.quantity) || 0;
+
+        // Prefer the latest stock received from Product Details.
+        // Fall back to the stock returned by GET /cart.
+        const availableStock =
+          stock !== undefined &&
+          stock !== null &&
+          stock !== "" &&
+          Number.isFinite(Number(stock))
+            ? Number(stock)
+            : existingItem?.stock !== undefined &&
+                existingItem?.stock !== null &&
+                existingItem?.stock !== "" &&
+                Number.isFinite(Number(existingItem.stock))
+              ? Number(existingItem.stock)
+              : null;
+
+        // Prevent adding more than the available stock.
+        if (
+          availableStock !== null &&
+          currentQuantity + quantity > availableStock
+        ) {
+          return false;
+        }
+
         setCartError(null);
 
         const response = await api.post("/cart/items", {
           product_id: Number(productId),
-          quantity: qty,
+          quantity,
         });
 
         // Save the guest token returned by the backend.
@@ -228,7 +259,7 @@ export function CartProvider({ children }) {
         return false;
       }
     },
-    [fetchCart, isAuthenticated],
+    [cart, fetchCart, isAuthenticated],
   );
 
   // DELETE /cart/items/{productId}
@@ -269,13 +300,25 @@ export function CartProvider({ children }) {
 
       if (!item) return false;
 
-      const quantity = Math.max(1, Math.floor(Number(qty)) || 1);
+      const requestedQuantity = Math.max(1, Math.floor(Number(qty)) || 1);
+
+      const hasStock =
+        item.stock !== undefined &&
+        item.stock !== null &&
+        item.stock !== "" &&
+        Number.isFinite(Number(item.stock));
+
+      const stock = hasStock ? Number(item.stock) : null;
+
+      if (hasStock && requestedQuantity > stock) {
+        return false;
+      }
 
       try {
         setCartError(null);
 
         await api.patch(`/cart/items/${item.product_id}`, {
-          quantity,
+          quantity: requestedQuantity,
         });
 
         await fetchCart();

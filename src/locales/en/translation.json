@@ -354,6 +354,10 @@
     "footerNote": "Your supplied email is the contact detail for this question. No brand email address or phone number is assumed."
   },
   "productDetails": {
+    "stockLimit": "Sorry, only {{stock}} pieces are available in total. You already have {{alreadyInCart}} in your cart, so you can add only {{remaining}} more.",
+    "stockOrAddError": "The requested quantity is no longer available. Please check the available stock and try again.",
+    "stock": "Available Stock",
+    "availableStock": "Available stock: {{count}}",
     
     "soldOut": "Sold Out",
     "sale": "SALE",
@@ -391,6 +395,8 @@
     "readDeliveryReturns": "Read delivery & returns"
   },
   "cartPage": {
+    "stockLimit": "Sorry, only {{stock}} pieces are available. You cannot add more than the available stock.",
+    "stockUpdateError": "Unable to update the quantity. Please refresh your cart and try again.",
     "breadcrumb": "Breadcrumb",
     "home": "Home",
     "title": "Your cart",

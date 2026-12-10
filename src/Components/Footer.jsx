@@ -22,7 +22,7 @@ const footerColumns = [
     title: "footerBrand",
     links: [
       { label: "footerOurStory", href: "/our-story", translated: true },
-      { label: "footerContact", href: "/contact", translated: true },
+      // { label: "footerContact", href: "/contact", translated: true },
     ],
   },
 ];

@@ -10,7 +10,8 @@ export const getFavorites = async () => {
     headers,
   });
 
- 
+   console.log("Favorites API Response:", response.data);
+
 
   return Array.isArray(response.data) ? response.data : [];
 };
